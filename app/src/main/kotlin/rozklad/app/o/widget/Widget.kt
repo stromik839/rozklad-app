@@ -109,17 +109,21 @@ object WidgetUpdater {
                         // висота — через нижній відступ (блок на всю висоту між відступами), бо пряма висота
                         // в деяких лаунчерах не застосовується і блок липне догори
                         val kv = hDp * app.resources.displayMetrics.density / timerBmpH
-                        // система центрує рядки шрифту, а не видимі літери: під цифрами лишається «хвіст» шрифту,
-                        // над підписом — запас; зсуваємо блок на різницю, щоб по центру були самі літери
+                        // По центру вільного місця — самі цифри (головне), підпис «До початку» стоїть над ними.
+                        // Система центрує весь стовпчик за рядками шрифту, тож зсуваємо його так, щоб у центрі
+                        // опинилась середина видимих цифр; підпис при цьому не має підійти до таблиці ближче 4dp.
                         val sd = app.resources.displayMetrics.scaledDensity
+                        val dens = app.resources.displayMetrics.density
                         val dP = android.graphics.Paint().apply { textSize = size * st.widget.textScale * sd; typeface = android.graphics.Typeface.DEFAULT_BOLD }
-                        val lP = android.graphics.Paint().apply { textSize = 12 * st.widget.textScale * app.resources.displayMetrics.density }
+                        val lP = android.graphics.Paint().apply { textSize = 12 * st.widget.textScale * dens }
                         val dB = android.graphics.Rect().also { dP.getTextBounds("0123456789:", 0, 11, it) }
-                        val lab = timerLabel(timerToEnd)
-                        val lB = android.graphics.Rect().also { lP.getTextBounds(lab, 0, lab.length, it) }
-                        // підпис майже весь із малих літер: на око його верх — верх малих літер, а не великої «Д»
-                        val xB = android.graphics.Rect().also { lP.getTextBounds("оа", 0, 2, it) }
-                        val off = ((dP.fontMetrics.descent - dB.bottom) - (maxOf(lB.top, xB.top) - lP.fontMetrics.ascent)) / 2f
+                        val dm2 = dP.fontMetrics; val lm = lP.fontMetrics
+                        val lh = lm.descent - lm.ascent
+                        val gapL = 2 * dens
+                        val blockH = lh + gapL + (dm2.descent - dm2.ascent)
+                        val areaH = (bb - bt) * kv
+                        val off = maxOf(-lh / 2f - gapL / 2f + (dm2.descent + dm2.ascent) / 2f - (dB.top + dB.bottom) / 2f,
+                            4 * dens - (areaH - blockH) / 2f)
                         rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_TOP, (bt * kv + off).coerceAtLeast(0f), dm)
                         rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_BOTTOM, ((timerBmpH - bb) * kv - off).coerceAtLeast(0f), dm)
                         rv.setTextViewText(R.id.widget_timer_label, timerLabel(timerToEnd))
