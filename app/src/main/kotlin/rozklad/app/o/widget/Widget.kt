@@ -105,8 +105,16 @@ object WidgetUpdater {
                         val (cy, colLeft, padR, bw) = rowTimer
                         val k = wDp * app.resources.displayMetrics.density / bw   // картинка розтягується на весь віджет
                         val px = size * st.widget.textScale * app.resources.displayMetrics.scaledDensity
-                        val viewH = px * 1.18f
-                        rv.setViewLayoutMargin(vid, RemoteViews.MARGIN_TOP, cy * k - viewH / 2, android.util.TypedValue.COMPLEX_UNIT_PX)
+                        // Положення — за справжнім системним шрифтом (у кожного шрифту цифри сидять у рядку по-своєму):
+                        // центр цифр має бути рівно в cy. Без запасу шрифту (includeFontPadding=false) верх поля = baseline + ascent.
+                        val paint = android.graphics.Paint().apply {
+                            textSize = px
+                            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+                        }
+                        val digits = android.graphics.Rect().also { paint.getTextBounds("0123456789:", 0, 11, it) }
+                        val baseline = cy * k - (digits.top + digits.bottom) / 2f
+                        val top = baseline + paint.fontMetrics.ascent
+                        rv.setViewLayoutMargin(vid, RemoteViews.MARGIN_TOP, top, android.util.TypedValue.COMPLEX_UNIT_PX)
                         rv.setViewLayoutMargin(vid, RemoteViews.MARGIN_START, colLeft * k, android.util.TypedValue.COMPLEX_UNIT_PX)
                         rv.setViewLayoutMargin(vid, RemoteViews.MARGIN_END, padR * k, android.util.TypedValue.COMPLEX_UNIT_PX)
                     }
