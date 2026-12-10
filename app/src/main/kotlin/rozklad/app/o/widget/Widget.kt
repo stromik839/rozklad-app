@@ -352,11 +352,23 @@ object WidgetUpdater {
             val fitTop = (free / rh).toInt().coerceIn(1, lines.size)
             val topRows = if (withBottom) lines else lines.drop((focus - 1).coerceIn(0, maxOf(0, lines.size - fitTop))).take(fitTop)
             y = table(topRows, y, pad, w - pad, showTimes, rh)
-            // відлік — по центру ширини, між верхньою таблицею і нижніми
-            val top = y + 8 * d
-            c.drawText(timerLabel(toEnd), w / 2f, top + tl.textSize * 0.8f, tl)
-            rowTimer = floatArrayOf(top + tl.textSize + tGap + digitsH / 2f, 0f, 0f, w.toFloat())
-            y = top + tl.textSize + tGap + digitsH + 10 * d
+            // Відлік — по центру ширини і рівно посередині між верхньою таблицею і нижніми: блок
+            // «підпис + цифри» рахується за ВИДИМИМИ межами тексту (а не за повним розміром шрифту),
+            // тож однакові проміжки зверху й знизу за будь-якого системного шрифту.
+            val areaTop = y
+            y = areaTop + timerH
+            val label = timerLabel(toEnd)
+            val lb = android.graphics.Rect().also { tl.getTextBounds(label, 0, label.length, it) }
+            val dp = Paint().apply { textSize = digitsH; typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD) }
+            val db = android.graphics.Rect().also { dp.getTextBounds("0123456789:", 0, 11, it) }
+            val hb = android.graphics.Rect().also { hp.getTextBounds("ДЧ", 0, 2, it) }
+            // низ вільного місця — верх заголовків нижніх таблиць (або край, якщо їх немає)
+            val areaBottom = if (withBottom) y + hp.textSize + hb.top else y - 4 * d
+            val gapV = 8 * d
+            val block = lb.height() + gapV + db.height()
+            val blockTop = areaTop + (areaBottom - areaTop - block) / 2f
+            c.drawText(label, w / 2f, blockTop - lb.top, tl)
+            rowTimer = floatArrayOf(blockTop + lb.height() + gapV + db.height() / 2f, 0f, 0f, w.toFloat())
             if (withBottom) {
                 val g = 12 * d
                 val cw = (w - 2 * pad - g) / 2f
