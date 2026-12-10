@@ -14,7 +14,7 @@
         android:textStyle="bold" android:textSize="30sp" android:visibility="gone" />
     <!-- великий відлік: підпис і цифри одним блоком, система сама центрує їх у відведеному місці
          (місце — прямокутник, задається з коду), тож за будь-якого шрифту вони не налазять одне на одне -->
-    <LinearLayout android:id="@+id/widget_timer_box" android:layout_width="match_parent" android:layout_height="wrap_content"
+    <LinearLayout android:id="@+id/widget_timer_box" android:layout_width="match_parent" android:layout_height="match_parent"
         android:layout_gravity="top|start" android:orientation="vertical" android:gravity="center" android:visibility="gone">
         <TextView android:id="@+id/widget_timer_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginBottom="2dp" android:includeFontPadding="false" android:textSize="12sp" android:maxLines="1" />

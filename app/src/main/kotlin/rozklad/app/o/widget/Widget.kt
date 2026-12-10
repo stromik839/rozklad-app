@@ -104,10 +104,22 @@ object WidgetUpdater {
                         val (bl, bt, br, bb) = timerBox
                         val k = wDp * app.resources.displayMetrics.density / timerBmpW   // картинка розтягується на весь віджет
                         val dm = android.util.TypedValue.COMPLEX_UNIT_PX
-                        rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_TOP, bt * k, dm)
                         rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_START, bl * k, dm)
                         rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_END, (timerBmpW - br) * k, dm)
-                        rv.setViewLayoutHeight(R.id.widget_timer_box, (bb - bt) * k, dm)
+                        // висота — через нижній відступ (блок на всю висоту між відступами), бо пряма висота
+                        // в деяких лаунчерах не застосовується і блок липне догори
+                        val kv = hDp * app.resources.displayMetrics.density / timerBmpH
+                        // система центрує рядки шрифту, а не видимі літери: під цифрами лишається «хвіст» шрифту,
+                        // над підписом — запас; зсуваємо блок на різницю, щоб по центру були самі літери
+                        val sd = app.resources.displayMetrics.scaledDensity
+                        val dP = android.graphics.Paint().apply { textSize = size * st.widget.textScale * sd; typeface = android.graphics.Typeface.DEFAULT_BOLD }
+                        val lP = android.graphics.Paint().apply { textSize = 12 * st.widget.textScale * app.resources.displayMetrics.density }
+                        val dB = android.graphics.Rect().also { dP.getTextBounds("0123456789:", 0, 11, it) }
+                        val lab = timerLabel(timerToEnd)
+                        val lB = android.graphics.Rect().also { lP.getTextBounds(lab, 0, lab.length, it) }
+                        val off = ((dP.fontMetrics.descent - dB.bottom) - (lB.top - lP.fontMetrics.ascent)) / 2f
+                        rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_TOP, (bt * kv + off).coerceAtLeast(0f), dm)
+                        rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_BOTTOM, ((timerBmpH - bb) * kv - off).coerceAtLeast(0f), dm)
                         rv.setTextViewText(R.id.widget_timer_label, timerLabel(timerToEnd))
                         rv.setTextColor(R.id.widget_timer_label, ColorUtils.setAlphaComponent(fgc, 170))
                         rv.setTextViewTextSize(R.id.widget_timer_label, android.util.TypedValue.COMPLEX_UNIT_DIP, 12 * st.widget.textScale)
@@ -155,6 +167,7 @@ object WidgetUpdater {
     /** Місце для великого відліку (left, top, right, bottom) у пікселях картинки. */
     private var timerBox = floatArrayOf(0f, 0f, 0f, 0f)
     private var timerBmpW = 1f
+    private var timerBmpH = 1f
     private var timerToEnd = false
 
 
@@ -359,7 +372,7 @@ object WidgetUpdater {
             val hb = android.graphics.Rect().also { hp.getTextBounds("ДЧ", 0, 2, it) }
             // низ вільного місця — верх заголовків нижніх таблиць (або край, якщо їх немає)
             val areaBottom = if (withBottom) y + hp.textSize + hb.top else y - 4 * d
-            timerBox = floatArrayOf(0f, areaTop, w.toFloat(), areaBottom); timerBmpW = w.toFloat(); timerToEnd = toEnd
+            timerBox = floatArrayOf(0f, areaTop, w.toFloat(), areaBottom); timerBmpW = w.toFloat(); timerBmpH = h.toFloat(); timerToEnd = toEnd
             if (withBottom) {
                 val g = 12 * d
                 val cw = (w - 2 * pad - g) / 2f
@@ -416,7 +429,7 @@ object WidgetUpdater {
             // без часу — відлік по центру висоти віджета; з часом — по центру над ним
             val top = if (!withBells) h / 2f - groupH / 2f
                 else maxOf(tableTop, ((h - pad * 0.6f - bellsH - 10 * d) + tableTop) / 2f - groupH / 2f)
-            timerBox = floatArrayOf(tableR, top - 8 * d, w.toFloat(), top + groupH + 8 * d); timerBmpW = w.toFloat(); timerToEnd = toEnd
+            timerBox = floatArrayOf(tableR, top - 8 * d, w.toFloat(), top + groupH + 8 * d); timerBmpW = w.toFloat(); timerBmpH = h.toFloat(); timerToEnd = toEnd
             if (withBells) {
                 val cl = tableR + 10 * d; val cr = w - pad
                 var by = h - pad * 0.6f - bellsH
