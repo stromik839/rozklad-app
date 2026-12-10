@@ -152,7 +152,12 @@ fun EditorScreen(newTable: Boolean = false) {
             Button({ save() }, Modifier.padding(end = 8.dp)) { Text(tr("Зберегти")) }
         }
         val n = d.names
-        val tabs = listOf(tr("Загальне"), tr("Дні й %1", n.times.lowercase()), tr("%1 і %2", n.group, n.slots.lowercase()), tr("Свої таблиці"), tr("Календар"), tr("Додаткові таблиці"))
+        // харчування, евакуація, чергування — лише для навчального розкладу (шаблон «Школа») або якщо вже заповнені;
+        // для решти є «Свої таблиці»
+        val extra = d.labels == null || d.labels?.group == Labels.SCHOOL.group || d.meals.isNotEmpty() || d.evacuation.isNotEmpty() || d.duty.isNotEmpty()
+        val tabs = listOf(tr("Загальне"), tr("Дні й %1", n.times.lowercase()), tr("%1 і %2", n.group, n.slots.lowercase()), tr("Свої таблиці"), tr("Календар")) +
+            (if (extra) listOf(tr("Додаткові таблиці")) else emptyList())
+        if (tab >= tabs.size) tab = 0
         ScrollableTabRow(tab, edgePadding = 8.dp) {
             tabs.forEachIndexed { i, t -> Tab(tab == i, { tab = i }, text = { Text(t) }) }
         }
@@ -198,7 +203,7 @@ private fun General(d: Schedule, isNew: Boolean, set: (Schedule) -> Unit) {
         OutlinedTextField(d.title, { set(d.copy(title = it.take(60))) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Назва розкладу")) })
     }
     if (isNew) Group(tr("З чого почати")) {
-        Hint(tr("Порожній — усе складаєте самі: час, події, свої таблиці з будь-якими стовпцями. Шкільний — готові дзвінки, семестри й канікули."))
+        Hint(tr("Порожній — усе складаєте самі: час, події, свої таблиці з будь-якими стовпцями. Шкільний — готовий шаблон для навчального розкладу."))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton({ set(emptySchedule().copy(id = d.id, title = d.title)) }) { Text(tr("Порожній")) }
             OutlinedButton({ set(templateSchedule().copy(id = d.id, title = d.title)) }) { Text(tr("Шкільний")) }
@@ -209,13 +214,14 @@ private fun General(d: Schedule, isNew: Boolean, set: (Schedule) -> Unit) {
         val raw = d.labels ?: Labels.SCHOOL
         val l = raw.shown()
         fun upL(f: (Labels) -> Labels) = set(d.copy(labels = f(raw)))
-        Hint(tr("Як називати події в цьому розкладі: «урок», «пара», «зміна», «тренування»… Назви видно на головному екрані й у віджеті."))
-        OutlinedTextField(l.slot, { v -> upL { it.copy(slot = v.take(24)) } }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Одна подія (напр. урок, пара)")) })
-        OutlinedTextField(l.slots, { v -> upL { it.copy(slots = v.take(24)) } }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Таблиця подій (напр. уроки)")) })
-        OutlinedTextField(l.times, { v -> upL { it.copy(times = v.take(24)) } }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Таблиця часу (напр. дзвінки)")) })
-        OutlinedTextField(l.group, { v -> upL { it.copy(group = v.take(24)) } }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Для кого (напр. клас, група)")) })
+        Hint(tr("Як називати події в цьому розкладі: «зустріч», «зміна», «тренування», «справа»… Назви видно на головному екрані й у віджеті."))
+        OutlinedTextField(l.slot, { v -> upL { it.copy(slot = v.take(24)) } }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Одна подія (напр. зустріч, зміна)")) })
+        OutlinedTextField(l.slots, { v -> upL { it.copy(slots = v.take(24)) } }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Таблиця подій (напр. справи)")) })
+        OutlinedTextField(l.times, { v -> upL { it.copy(times = v.take(24)) } }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Таблиця часу (напр. години)")) })
+        OutlinedTextField(l.group, { v -> upL { it.copy(group = v.take(24)) } }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Для кого (напр. група, команда)")) })
         OutlinedTextField(l.now, { v -> upL { it.copy(now = v.take(24)) } }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Підпис картки «Зараз»")) })
         OutlinedTextField(l.groups, { v -> upL { it.copy(groups = v.take(24)) } }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Кілька «для кого» (напр. групи)")) })
+        OutlinedTextField(l.gap, { v -> upL { it.copy(gap = v.take(24)) } }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Проміжок між подіями (напр. пауза, відпочинок)")) })
         Text(tr("Готові назви"), style = MaterialTheme.typography.labelLarge)
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Labels.PRESETS.forEach { (n, p) -> androidx.compose.material3.FilterChip(raw == p, { set(d.copy(labels = p)) }, { Text(tr(n)) }) }
@@ -391,7 +397,7 @@ private fun LessonField(i: Int, time: String, v: String, suggestions: List<Strin
         Text("${i + 1}", Modifier.width(22.dp), fontWeight = FontWeight.Bold)
         Box(Modifier.weight(1f)) {
             OutlinedTextField(v, set, Modifier.fillMaxWidth(), singleLine = true, label = { Text(time) },
-                trailingIcon = { IconButton({ open = true }) { Icon(Icons.Filled.ArrowDropDown, tr("Предмети")) } })
+                trailingIcon = { IconButton({ open = true }) { Icon(Icons.Filled.ArrowDropDown, tr("Підказки")) } })
             DropdownMenu(open, { open = false }) {
                 DropdownMenuItem({ Text(tr("— вікно —")) }, { set(""); open = false })
                 val q = v.trim().lowercase()
@@ -435,8 +441,8 @@ private fun Calendar(d: Schedule, set: (Schedule) -> Unit) {
         OutlinedTextField(d.year, { set(d.copy(year = it.take(60))) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Підпис, напр. 2026–2027 або «Сезон 2027»")) })
         Hint(tr("Без періодів робочим вважається кожен вибраний день тижня, крім вихідних."))
     }
-    PeriodList(tr("Періоди (семестри, сезони…)"), d.terms) { set(d.copy(terms = it)) }
-    PeriodList(tr("Вихідні (канікули, відпустки…)"), d.holidays) { set(d.copy(holidays = it)) }
+    PeriodList(tr("Періоди (сезони, етапи…)"), d.terms) { set(d.copy(terms = it)) }
+    PeriodList(tr("Вихідні (відпустки, свята…)"), d.holidays) { set(d.copy(holidays = it)) }
 }
 
 private fun clsOf(s: String) = s.split(',').map { it.trim() }.filter { it.isNotEmpty() }

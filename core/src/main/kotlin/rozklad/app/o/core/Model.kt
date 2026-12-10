@@ -51,16 +51,17 @@ data class Labels(
     val slots: String = "Розклад", // no-tr
     val now: String = "Зараз", // no-tr
     val groups: String = "Групи", // no-tr: кілька «для кого» (групи, команди…)
+    val gap: String = "Пауза", // no-tr: проміжок між подіями
 ) {
     /** Для показу: стандартні назви — мовою застосунку, свої — як є. */
-    fun shown() = Labels(tr(slot), tr(group), tr(times), tr(slots), tr(now), tr(groups))
+    fun shown() = Labels(tr(slot), tr(group), tr(times), tr(slots), tr(now), tr(groups), tr(gap))
 
     companion object {
         val NEUTRAL = Labels()
-        val SCHOOL = Labels("Урок", "Клас", "Дзвінки", "Уроки", "Зараз", "Класи") // no-tr
-        val UNI = Labels("Пара", "Група", "Час пар", "Пари", "Зараз", "Групи") // no-tr
-        val WORK = Labels("Зміна", "Людина", "Години", "Зміни", "Зараз", "Люди") // no-tr
-        val SPORT = Labels("Тренування", "Група", "Час", "Тренування", "Зараз", "Групи") // no-tr
+        val SCHOOL = Labels("Урок", "Клас", "Дзвінки", "Уроки", "Зараз", "Класи", "Перерва") // no-tr
+        val UNI = Labels("Пара", "Група", "Час пар", "Пари", "Зараз", "Групи", "Перерва") // no-tr
+        val WORK = Labels("Зміна", "Людина", "Години", "Зміни", "Зараз", "Люди", "Перерва") // no-tr
+        val SPORT = Labels("Тренування", "Група", "Час", "Тренування", "Зараз", "Групи", "Відпочинок") // no-tr
         val PRESETS = listOf("Звичайні" to NEUTRAL, "Школа" to SCHOOL, "Університет" to UNI, "Робота" to WORK, "Спорт" to SPORT) // no-tr
     }
 }
@@ -121,9 +122,9 @@ data class Schedule(
 
 /** Частини, якими можна ділитися разом або окремо. */
 enum class Part(private val key: String) {
-    LESSONS("Уроки"),
-    BELLS("Дзвінки, перерви й дні"),
-    CALENDAR("Навчальний рік"),
+    LESSONS("Події"),
+    BELLS("Час і дні"),
+    CALENDAR("Календар"),
     MEALS("Харчування"),
     EVACUATION("Евакуація"),
     DUTY("Чергування"),

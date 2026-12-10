@@ -1265,11 +1265,11 @@ private fun StatusCard(s: Schedule, cls: String?, info: rozklad.app.o.core.DayIn
             St(tr("Сьогодні"), info.text, emptyList(), n?.let { tr("Далі: ") + DAY_LOW[it.dayOfWeek.value] + ", " + ddmm(it) } ?: tr("Розклад на цей рік завершено"))
         }
         now is Now.Lesson -> St("${names.now} · $slot ${now.cur + 1}", name(now.cur),
-            listOf((if (now.last) tr("До кінця") else tr("До перерви")) to fmtLeft(now.leftSec),
-                if (now.last) tr("Це") to tr("останній") else tr("Перерва") to tr("%1 хв", now.breakMin)),
+            listOf(tr("До кінця") to fmtLeft(now.leftSec),
+                if (now.last) tr("Це") to tr("останній") else names.gap to tr("%1 хв", now.breakMin)),
             if (now.last) null else tr("Далі: ") + name(now.next))
-        now is Now.Break -> St(tr("%1 · перерва", names.now), null,
-            listOf(tr("До: %1 %2", slot, now.next + 1) to fmtLeft(now.leftSec), tr("Перерва") to tr("%1 хв", now.breakMin)),
+        now is Now.Break -> St(names.now + " · " + names.gap.lowercase(), null,
+            listOf(tr("До: %1 %2", slot, now.next + 1) to fmtLeft(now.leftSec), names.gap to tr("%1 хв", now.breakMin)),
             tr("Далі: ") + name(now.next) + tr(" о ") + bells[now.next].start)
         now is Now.Before -> St(tr("Сьогодні"), null,
             listOf(tr("До початку") to fmtLeft(now.leftSec), tr("Перше") to bells[now.next].start), tr("Перший: ") + name(now.next))
@@ -1464,7 +1464,7 @@ private val TIME_RANGE = Regex("\\d{1,2}:\\d{2}–\\d{1,2}:\\d{2}")
 @Composable
 private fun BellsTable(bells: List<rozklad.app.o.core.Bell>, lessons: List<String>, now: Now?) {
     if (bells.isEmpty()) { Text(tr("Цього дня часу не задано")); return }
-    TRow(listOf("№", tr("Час"), tr("Перерва")), W3, header = true)
+    TRow(listOf("№", tr("Час"), LocalNames.current.gap), W3, header = true)
     bells.forEachIndexed { i, b ->
         val brk = bells.getOrNull(i + 1)?.let { tr("%1 хв", it.startMin - b.endMin) } ?: "—"
         TRow(listOf("${i + 1}", "${b.start}–${b.end}", brk), W3, now?.isNow(i) == true, now?.isNext(i) == true, lastRow = i == bells.lastIndex)
@@ -1689,7 +1689,7 @@ fun HomePreview(st: AppSettings, block: HomeBlock? = null, modifier: Modifier = 
                             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(tr("Зараз: Зустріч"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                                 Row {
-                                    Cell(tr("До перерви"), "12:34", Modifier.weight(1f))
+                                    Cell(tr("До кінця"), "12:34", Modifier.weight(1f))
                                     Cell(tr("Далі"), tr("Обід"), Modifier.weight(1f), big = false)
                                 }
                             }

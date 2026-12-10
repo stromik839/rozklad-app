@@ -158,8 +158,8 @@ fun normPeriods(list: JsonElement?, what: String, errors: MutableList<String>): 
 }
 
 fun normCalendar(src: JsonObject, errors: MutableList<String>): CalendarPart {
-    val c = CalendarPart(clean(src["year"], 60), normPeriods(src["terms"], tr("Семестр"), errors),
-        normPeriods(src["holidays"], tr("Канікули"), errors))
+    val c = CalendarPart(clean(src["year"], 60), normPeriods(src["terms"], tr("Період"), errors),
+        normPeriods(src["holidays"], tr("Вихідні"), errors))
     for (k in 1 until c.terms.size) {
         if (c.terms[k].from <= c.terms[k - 1].to) {
             errors += tr("Періоди «%1» і «%2» перетинаються.", c.terms[k - 1].name, c.terms[k].name)
@@ -338,7 +338,7 @@ fun lessonOverflow(classes: List<ScheduleGroup>, b: BellsPart, warnings: Mutable
 fun normLabels(o: JsonObject): Labels {
     val d = Labels.NEUTRAL
     fun f(k: String, def: String) = clean(o[k], 24).ifEmpty { def }
-    return Labels(f("slot", d.slot), f("group", d.group), f("times", d.times), f("slots", d.slots), f("now", d.now), f("groups", d.groups))
+    return Labels(f("slot", d.slot), f("group", d.group), f("times", d.times), f("slots", d.slots), f("now", d.now), f("groups", d.groups), f("gap", d.gap))
 }
 
 /** Свої таблиці: до 30 таблиць, 12 стовпців, 200 рядків; кожна клітинка — короткий текст. */

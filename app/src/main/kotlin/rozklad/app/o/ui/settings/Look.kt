@@ -408,7 +408,7 @@ fun WidgetSettingsScreen() {
     Page(tr("Віджет")) {
         Group(tr("Віджет «Розклад»")) {
             Hint(tr("Один віджет будь-якого розміру — розтягніть його на робочому столі. Малий: що зараз і що далі з відліком. ") +
-                tr("Середній: події на сьогодні з підсвіткою. Великий: події з часом і перервами. Оновлюється на початку й у кінці кожної події."))
+                tr("Середній: події на сьогодні з підсвіткою. Великий: події з часом і проміжками. Оновлюється на початку й у кінці кожної події."))
             Button({
                 val mgr = AppWidgetManager.getInstance(context)
                 val ok = mgr.isRequestPinAppWidgetSupported &&
@@ -419,7 +419,7 @@ fun WidgetSettingsScreen() {
         Group(tr("Що показувати")) {
             RadioRow(tr("Само (за розміром)"), w.show, "auto") { v -> upW { it.copy(show = v) } }
             RadioRow(tr("Події"), w.show, "lessons") { v -> upW { it.copy(show = v) } }
-            RadioRow(tr("Час і перерви"), w.show, "bells") { v -> upW { it.copy(show = v) } }
+            RadioRow(tr("Час і проміжки"), w.show, "bells") { v -> upW { it.copy(show = v) } }
             RadioRow(tr("Події й час"), w.show, "both") { v -> upW { it.copy(show = v) } }
         }
         Group(tr("Вигляд")) {

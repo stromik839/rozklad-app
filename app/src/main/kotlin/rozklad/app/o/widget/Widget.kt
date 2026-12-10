@@ -214,7 +214,7 @@ object WidgetUpdater {
         val (label, big, sub) = when {
             !info.active -> Triple(tr("Сьогодні"), info.text, s.nextActiveDay(today, cls)?.let { tr("Далі ") + DAY_WHEN[it.dayOfWeek.value] + ", " + ddmm(it) } ?: "")
             state is Now.Lesson -> Triple("${s.names.now} · ${s.names.slot.lowercase()} ${state.cur + 1}", name(state.cur), tr("до ") + bells[state.cur].end + if (!state.last) tr(" · далі ") + name(state.next) else "")
-            state is Now.Break -> Triple(tr("%1 · перерва", s.names.now), tr("До: %1 %2", s.names.slot.lowercase(), state.next + 1), tr("о %1 · ", bells[state.next].start) + name(state.next))
+            state is Now.Break -> Triple(s.names.now + " · " + s.names.gap.lowercase(), tr("До: %1 %2", s.names.slot.lowercase(), state.next + 1), tr("о %1 · ", bells[state.next].start) + name(state.next))
             state is Now.Before -> Triple(tr("Сьогодні"), tr("Далі: ") + name(state.next), tr("о %1 · ", bells[state.next].start).removeSuffix(" · "))
             state is Now.After -> Triple(tr("Сьогодні"), tr("На сьогодні все"), "")
             else -> Triple(tr("Сьогодні"), tr("Нічого немає"), "")
@@ -233,7 +233,7 @@ object WidgetUpdater {
                 for (i in 0..last) add(Line("${i + 1}", bells.getOrNull(i)?.let { "${it.start}–${it.end}" } ?: "", lessons[i].ifEmpty { "—" },
                     state?.isNow(i) == true, state?.isNext(i) == true))
             } else bells.forEachIndexed { i, b ->
-                add(Line("${i + 1}", "${b.start}–${b.end}", bells.getOrNull(i + 1)?.let { tr("перерва %1 хв", it.startMin - b.endMin) } ?: "",
+                add(Line("${i + 1}", "${b.start}–${b.end}", bells.getOrNull(i + 1)?.let { s.names.gap.lowercase() + " " + tr("%1 хв", it.startMin - b.endMin) } ?: "",
                     state?.isNow(i) == true, state?.isNext(i) == true))
             }
         }

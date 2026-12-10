@@ -38,7 +38,7 @@ fun buildShare(
     if (s.title.isNotEmpty()) put("title", s.title)
     if (authorName.isNotEmpty()) put("author", clean(authorName, 40))
     s.labels?.let { l ->
-        putJsonObject("labels") { put("slot", l.slot); put("group", l.group); put("times", l.times); put("slots", l.slots); put("now", l.now); put("groups", l.groups) }
+        putJsonObject("labels") { put("slot", l.slot); put("group", l.group); put("times", l.times); put("slots", l.slots); put("now", l.now); put("groups", l.groups); put("gap", l.gap) }
     }
     if (Part.BELLS in parts) {
         putJsonArray("days") { s.days.sorted().forEach { add(it) } }
