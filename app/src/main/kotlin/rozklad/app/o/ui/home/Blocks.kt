@@ -1,18 +1,22 @@
 package rozklad.app.o.ui.home
 
 import rozklad.app.o.core.tr
+import rozklad.app.o.core.FxMath
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -22,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,12 +42,14 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import rozklad.app.o.RozkladApp
 import rozklad.app.o.data.HomeBlock
+import rozklad.app.o.data.FxPair
 import rozklad.app.o.data.PhotoItem
 import rozklad.app.o.data.appJson
 import rozklad.app.o.ui.theme.LocalLook
@@ -224,26 +231,70 @@ fun fmtNum(v: Double): String = when {
 @Composable
 fun FxBlock(b: HomeBlock) {
     var rates by remember { mutableStateOf(Fx.cached()) }
-    LaunchedEffect(b.fxFrom, b.fxTo) { rates = Fx.refresh() }
-    var amount by remember { mutableStateOf("1") }
-    val from = Fx.usdPrice(rates, b.fxFrom)
-    val to = Fx.usdPrice(rates, b.fxTo)
+    val pairs = b.pairs
+    LaunchedEffect(pairs) { rates = Fx.refresh() }
+    // роздільник дробу, як у решті чисел на телефоні (45,15 чи 45.15)
+    val sep = remember { java.text.DecimalFormatSymbols.getInstance().decimalSeparator }
     Column {
-        if (from == null || to == null) {
-            Text(tr("Курс %1 → %2 ще не завантажено (потрібен інтернет).", b.fxFrom, b.fxTo), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            return@Column
-        }
-        Text("1 ${b.fxFrom} ≈ ${fmtNum(from / to)} ${b.fxTo}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(amount, { amount = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }.take(14) },
-                Modifier.weight(1f), singleLine = true, suffix = { Text(b.fxFrom) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-            val v = amount.replace(',', '.').toDoubleOrNull()
-            Text("  = " + (v?.let { fmtNum(it * from / to) } ?: "—") + " " + b.fxTo, Modifier.weight(1f))
+        pairs.forEachIndexed { i, p ->
+            if (i > 0) androidx.compose.material3.HorizontalDivider(
+                Modifier.padding(vertical = 10.dp), color = MaterialTheme.colorScheme.outlineVariant,
+            )
+            FxPairView(p, rates, sep)
         }
         if (rates.time > 0) Text(
             tr("Курс від ") + java.text.SimpleDateFormat("dd.MM HH:mm", java.util.Locale(rozklad.app.o.core.I18n.lang)).format(java.util.Date(rates.time)),
+            Modifier.padding(top = 4.dp),
             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/**
+ * Одна пара: курс і два поля. Що пишуть в одне поле, те перераховується в друге — гривні в долари
+ * й долари в гривні, хоч би з якого боку почати.
+ */
+@Composable
+private fun FxPairView(p: FxPair, rates: FxRates, sep: Char) {
+    // яке поле правили останнім (0 — ліве, 1 — праве) і що в ньому написано; друге — пораховане
+    var side by rememberSaveable(p.from, p.to) { mutableStateOf(0) }
+    var typed by rememberSaveable(p.from, p.to) { mutableStateOf("1") }
+    val from = Fx.usdPrice(rates, p.from)
+    val to = Fx.usdPrice(rates, p.to)
+    if (from == null || to == null) {
+        Text(tr("Курс %1 → %2 ще не завантажено (потрібен інтернет).", p.from, p.to), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
+    val counted = FxMath.parse(typed)
+        ?.let { v -> if (side == 0) FxMath.convert(v, from, to) else FxMath.convert(v, to, from) }
+        ?.let { FxMath.field(it, sep) } ?: ""
+    val left = if (side == 0) typed else counted
+    val right = if (side == 1) typed else counted
+    Text("1 ${p.from} ≈ ${fmtNum(from / to)} ${p.to}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    Spacer(Modifier.height(6.dp))
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth < 260.dp) {
+            // вузький блок (чверть чи половина ширини): поля одне під одним
+            Column {
+                AmountField(left, p.from, Modifier.fillMaxWidth()) { typed = FxMath.clean(it); side = 0 }
+                Text("=", Modifier.fillMaxWidth().padding(vertical = 2.dp), textAlign = TextAlign.Center)
+                AmountField(right, p.to, Modifier.fillMaxWidth()) { typed = FxMath.clean(it); side = 1 }
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AmountField(left, p.from, Modifier.weight(1f)) { typed = FxMath.clean(it); side = 0 }
+                Text("=", Modifier.padding(horizontal = 8.dp))
+                AmountField(right, p.to, Modifier.weight(1f)) { typed = FxMath.clean(it); side = 1 }
+            }
+        }
+    }
+}
+
+/** Поле суми з кодом валюти в кінці. */
+@Composable
+private fun AmountField(text: String, code: String, modifier: Modifier, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        text, onChange, modifier, singleLine = true, suffix = { Text(code) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+    )
 }

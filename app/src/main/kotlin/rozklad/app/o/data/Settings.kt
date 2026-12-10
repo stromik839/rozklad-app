@@ -3,6 +3,7 @@ package rozklad.app.o.data
 import rozklad.app.o.core.tr
 
 import kotlinx.serialization.Serializable
+import rozklad.app.o.core.FxMath
 
 @Serializable
 enum class ThemeMode(private val key: String) {
@@ -79,9 +80,11 @@ data class HomeBlock(
     val gap: Int = 4,
     val width: Int = 100,
     val frame: Boolean = false,
-    // конвертер
+    // конвертер: перша пара (її бачать і старіші версії) і всі пари, до трьох
     val fxFrom: String = "USD",
     val fxTo: String = "UAH",
+    /** Пари конвертера, кожна зі своїми валютами (порожньо — одна пара [fxFrom] → [fxTo], як у старих блоках). */
+    val fxPairs: List<FxPair> = emptyList(),
     /** Ширина в рядку: із 4 частин (4 — уся ширина, 2 — половина, 1 — чверть). Сусідні вужчі блоки стають поруч. */
     val span: Int = 4,
     /** Своя таблиця розкладу, яку показує блок TABLE. */
@@ -96,7 +99,18 @@ data class HomeBlock(
     val target: String = "",
 ) {
     val blockKind: BlockKind get() = BlockKind.entries.firstOrNull { it.name == kind } ?: BlockKind.LESSONS
+
+    /** Пари конвертера: від однієї до трьох. */
+    val pairs: List<FxPair> get() = fxPairs.ifEmpty { listOf(FxPair(fxFrom, fxTo)) }.take(FxMath.MAX_PAIRS)
+
+    /** Інші пари конвертера; перша лишається й у [fxFrom] / [fxTo]. Без жодної пари блок не лишається. */
+    fun withPairs(p: List<FxPair>): HomeBlock =
+        if (p.isEmpty()) this else copy(fxPairs = p.take(FxMath.MAX_PAIRS), fxFrom = p[0].from, fxTo = p[0].to)
 }
+
+/** Пара конвертера валют: з якої валюти й у яку. */
+@Serializable
+data class FxPair(val from: String = "USD", val to: String = "UAH")
 
 /** Пункт чек-листа: текст і галочка. */
 @Serializable

@@ -42,7 +42,8 @@ def nodes():
                 x1, y1, x2, y2 = map(int, b.groups())
                 if x2 > x1 and y2 > y1:
                     text = (a.get("text") or a.get("content-desc") or "").strip()
-                    out.append({"text": text, "x": (x1 + x2) // 2, "y": (y1 + y2) // 2, "pkg": a.get("package", "")})
+                    out.append({"text": text, "x": (x1 + x2) // 2, "y": (y1 + y2) // 2, "pkg": a.get("package", ""),
+                                "cls": a.get("class", "")})
             return out
         time.sleep(2)
     return []
@@ -93,6 +94,12 @@ def tap_text(rx, must=False, wait=2.0):
 def back():
     adb("shell", "input", "keyevent", "4")
     time.sleep(1.5)
+
+
+def hide_keyboard():
+    """Клавіатуру ховає «назад» — лише коли вона відкрита (без неї «назад» пішов би з екрана)."""
+    if re.search(r"(mInputShown|isInputViewShown)=true", adb("shell", "dumpsys", "input_method", timeout=20)):
+        back()
 
 
 def start():
@@ -165,6 +172,45 @@ for kind in ["Чек-лист", "Відлік"]:
         back()
         time.sleep(1)
 shot("home-with-new-blocks")
+
+# конвертер валют (через «+»): друга пара в налаштуванні блоку, потім на його сторінці сума в правому
+# полі — ліве має перерахуватися саме (поля рахують в обидва боки)
+def money_fields():
+    """Поля сум конвертера на екрані: ті, де є цифри (порожні поля інших блоків не беремо)."""
+    return [n for n in nodes() if n["pkg"] == PKG and n["cls"].endswith("EditText") and re.search(r"\d", n["text"])]
+
+
+def amount(n):
+    m = re.search(r"\d[\d\s.,]*", n["text"])
+    return m.group(0).strip() if m else ""
+
+
+if tap_text(r"^Додати$", must=True):
+    if tap_text(r"^Конвертер валют$", must=True, wait=2.5):
+        shot("add-converter")
+        tap_text(r"^Додати пару валют$", must=True, wait=2)
+        shot("converter-two-pairs")
+        back()
+        time.sleep(1.5)
+tap_text(r"^Валюти", wait=3)
+shot("page-converter")
+fs = money_fields()
+if len(fs) >= 2:
+    before = amount(fs[0])
+    adb("shell", "input", "tap", str(fs[1]["x"]), str(fs[1]["y"]))
+    time.sleep(1)
+    adb("shell", "input", "keyevent", "123", *["67"] * 16)   # у кінець поля й стерти пораховане
+    adb("shell", "input", "text", "100")
+    time.sleep(1.5)
+    fs = money_fields()
+    after = amount(fs[0]) if fs else ""
+    print(f"  converter: left field {before!r} -> {after!r} after 100 typed in the right one")
+    if not after or after == before:
+        errors.append("конвертер: сума в правому полі не перерахувала ліве")
+    shot("converter-both-ways")
+    hide_keyboard()
+else:
+    print(f"  (converter: {len(fs)} amount field(s) on its page — no rates on the emulator?)")
 
 # стилі: зберегти поточний вигляд
 tap_text(r"^Налаштування$", must=True)

@@ -1,6 +1,7 @@
 package rozklad.app.o.ui.settings
 
 import rozklad.app.o.core.tr
+import rozklad.app.o.core.FxMath
 
 import androidx.compose.foundation.layout.padding
 import android.appwidget.AppWidgetManager
@@ -26,9 +27,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -57,6 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import rozklad.app.o.RozkladApp
 import rozklad.app.o.data.BlockKind
+import rozklad.app.o.data.FxPair
 import rozklad.app.o.data.HomeBlock
 import rozklad.app.o.data.PhotoItem
 import rozklad.app.o.data.defaultBlocks
@@ -221,6 +225,26 @@ fun BlocksScreen() {
 
 private fun upBlock(id: String, f: (HomeBlock) -> HomeBlock) = up { s -> s.copy(blocks = s.blocks.map { if (it.id == id) f(it) else it }) }
 
+/** Валюта пари: кнопка з кодом; дотик — список усіх валют (спершу звичайні, потім криптовалюти). */
+@Composable
+private fun CurrencyPicker(code: String, what: String, onPick: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    androidx.compose.foundation.layout.Box {
+        OutlinedButton({ open = true }, contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 14.dp, end = 6.dp)) {
+            Text(code)
+            Icon(Icons.Filled.ArrowDropDown, what)
+        }
+        androidx.compose.material3.DropdownMenu(open, { open = false }) {
+            CURRENCIES.forEach { c ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(c, fontWeight = if (c == code) FontWeight.Bold else FontWeight.Normal) },
+                    onClick = { open = false; onPick(c) },
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun BlockEditScreen(id: String) {
     val nav = LocalNav.current
@@ -279,14 +303,33 @@ fun BlockEditScreen(id: String) {
         if (b.blockKind == BlockKind.FX) {
             Group(tr("Конвертер валют")) {
                 OutlinedTextField(b.title, { t -> upBlock(id) { it.copy(title = t.take(40)) } }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Назва (можна без назви)")) })
-                Text(tr("З валюти"))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    CURRENCIES.forEach { c -> FilterChip(b.fxFrom == c, { upBlock(id) { it.copy(fxFrom = c) } }, label = { Text(c) }) }
+                // до трьох пар, у кожної свої валюти
+                val pairs = b.pairs
+                pairs.forEachIndexed { i, p ->
+                    fun set(np: FxPair) = upBlock(id) { it.withPairs(it.pairs.mapIndexed { j, x -> if (j == i) np else x }) }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(tr("Пара %1", i + 1), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                        if (pairs.size > 1) IconButton({ upBlock(id) { it.withPairs(it.pairs.filterIndexed { j, _ -> j != i }) } }) {
+                            Icon(Icons.Filled.Delete, tr("Прибрати пару"))
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CurrencyPicker(p.from, tr("З валюти")) { c -> set(p.copy(from = c)) }
+                        IconButton({ set(FxPair(p.to, p.from)) }) { Icon(Icons.Filled.SwapHoriz, tr("Поміняти місцями")) }
+                        CurrencyPicker(p.to, tr("У валюту")) { c -> set(p.copy(to = c)) }
+                    }
                 }
-                Text(tr("У валюту"))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    CURRENCIES.forEach { c -> FilterChip(b.fxTo == c, { upBlock(id) { it.copy(fxTo = c) } }, label = { Text(c) }) }
+                if (pairs.size < FxMath.MAX_PAIRS) OutlinedButton({
+                    upBlock(id) { blk ->
+                        val n = FxMath.nextPair(blk.pairs.map { it.from to it.to }, CURRENCIES)
+                        blk.withPairs(blk.pairs + FxPair(n.first, n.second))
+                    }
+                }) {
+                    Icon(Icons.Filled.Add, null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(tr("Додати пару валют"))
                 }
+                Hint(tr("До трьох пар в одному блоці. Суму можна писати в будь-яке з двох полів — друге порахується саме."))
                 Hint(tr("Курси: ExchangeRate-API і CoinGecko, оновлюються самі; без інтернету — останній збережений. Gram — колишній Toncoin."))
             }
         }
