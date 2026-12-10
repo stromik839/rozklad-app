@@ -1268,8 +1268,13 @@ fun insetShape(base: androidx.compose.ui.graphics.Shape, inset: androidx.compose
                                    density: androidx.compose.ui.unit.Density): androidx.compose.ui.graphics.Outline {
             val i = with(density) { inset.toPx() }
             val o = base.createOutline(androidx.compose.ui.geometry.Size(size.width - 2 * i, size.height - 2 * i), layoutDirection, density)
-            val path = androidx.compose.ui.graphics.Path().apply { addOutline(o); translate(androidx.compose.ui.geometry.Offset(i, i)) }
-            return androidx.compose.ui.graphics.Outline.Generic(path)
+            // скруглений прямокутник лишається скругленим прямокутником: таку обрізку відеокарта робить у рази
+            // швидше, ніж за довільним контуром (на Mali це й гальмувало гортання довгих таблиць)
+            return when (o) {
+                is androidx.compose.ui.graphics.Outline.Rounded -> androidx.compose.ui.graphics.Outline.Rounded(o.roundRect.translate(androidx.compose.ui.geometry.Offset(i, i)))
+                is androidx.compose.ui.graphics.Outline.Rectangle -> androidx.compose.ui.graphics.Outline.Rectangle(o.rect.translate(i, i))
+                else -> androidx.compose.ui.graphics.Outline.Generic(androidx.compose.ui.graphics.Path().apply { addOutline(o); translate(androidx.compose.ui.geometry.Offset(i, i)) })
+            }
         }
     }
 

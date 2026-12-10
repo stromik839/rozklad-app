@@ -69,9 +69,10 @@ class MainActivity : ComponentActivity() {
             val st by RozkladApp.store.settings.collectAsState()
             RozkladTheme(st) {
                 val cs = MaterialTheme.colorScheme
-                LaunchedEffect(cs.background) {
-                    val c = cs.background.toArgb()
-                    val light = androidx.core.graphics.ColorUtils.calculateLuminance(c) > 0.5
+                // системні панелі перебудовуються лише коли світлий фон став темним чи навпаки —
+                // не на кожну зміну кольору (інакше при виборі акценту все вікно смикалося)
+                val light = androidx.core.graphics.ColorUtils.calculateLuminance(cs.background.toArgb()) > 0.5
+                LaunchedEffect(light) {
                     val bar = if (light) SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
                     else SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                     enableEdgeToEdge(statusBarStyle = bar, navigationBarStyle = bar)

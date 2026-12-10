@@ -1,0 +1,13 @@
+# Базовий профіль: що Android має скомпілювати заздалегідь (а не розбирати на льоту при перших запусках).
+# Увесь код застосунку й бібліотеки, що працюють з першого кадру. Збірка сама перекладає ці правила
+# на стиснуті R8 імена; Compose додає й свої профілі.
+HSPLrozklad/app/o/**->**(**)**
+Lrozklad/app/o/**;
+HSPLkotlinx/serialization/**->**(**)**
+Lkotlinx/serialization/**;
+HSPLkotlinx/coroutines/**->**(**)**
+HSPLandroidx/compose/runtime/**->**(**)**
+HSPLandroidx/compose/ui/**->**(**)**
+HSPLandroidx/compose/foundation/**->**(**)**
+HSPLandroidx/compose/animation/**->**(**)**
+HSPLandroidx/compose/material3/**->**(**)**
