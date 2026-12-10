@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.QuestionMark
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -117,6 +124,37 @@ private val INDEX = listOf(
     Entry(tr("Перевірка: уявний час"), tr("перевірка тест уявний час день година вівторок урок"), Screen.About),
 )
 
+/** Плитка розділу налаштувань. */
+private class Tile(val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val subtitle: String, val onClick: () -> Unit)
+
+/** Сітка плиток: стільки в ряд, скільки вміщується (щонайменше дві), однакової висоти в ряду. */
+@Composable
+private fun SettingsTiles(tiles: List<Tile>) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val cols = (maxWidth / 170.dp).toInt().coerceIn(2, 4)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            tiles.chunked(cols).forEach { row ->
+                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { t ->
+                        androidx.compose.material3.Card(
+                            onClick = t.onClick, modifier = Modifier.weight(1f).fillMaxHeight(),
+                            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                        ) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Icon(t.icon, null, tint = MaterialTheme.colorScheme.primary)
+                                Text(t.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                Text(t.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                    repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun SettingsScreen() {
     val nav = LocalNav.current
@@ -136,25 +174,21 @@ fun SettingsScreen() {
             }
             return@Page
         }
-        Group(tr("Розклад")) {
-            NavRow(tr("Розклад"), s?.let { (it.title.ifEmpty { tr("Без назви") }) + tr(" · %1, поділитися, змінити, отримати", it.names.group.lowercase()) }
-                ?: tr("Отримати від когось або скласти свій")) { nav.push(Screen.ScheduleInfo) }
-        }
-        Group(tr("Вигляд")) {
-            NavRow(tr("Вигляд"), tr("Стилі, тема й кольори, шпалери, мова, розмір тексту")) { nav.push(Screen.Appearance) }
-            NavRow(tr("Головний екран"), tr("Списком чи сторінками, блоки та їх порядок, смуга дня")) { nav.push(Screen.Blocks) }
-            NavRow(tr("Віджет на робочому столі"), tr("Кольори, прозорість, що показувати")) { nav.push(Screen.WidgetSettings) }
-        }
-        Group(tr("Інше")) {
-            val lock = rozklad.app.o.data.AppLock.conf.value
-            NavRow(tr("Захист"), when {
+        val lock = rozklad.app.o.data.AppLock.conf.value
+        // плитки замість довгих рядків: у вузькому вікні дві в ряд, у широкому — більше
+        SettingsTiles(listOf(
+            Tile(Icons.Filled.CalendarMonth, tr("Розклад"), s?.title?.ifEmpty { tr("Без назви") } ?: tr("Отримати від когось або скласти свій")) { nav.push(Screen.ScheduleInfo) },
+            Tile(Icons.Filled.Palette, tr("Вигляд"), tr("Стилі, тема й кольори, шпалери, мова, розмір тексту")) { nav.push(Screen.Appearance) },
+            Tile(Icons.Filled.Dashboard, tr("Головний екран"), tr("Списком чи сторінками, блоки та їх порядок, смуга дня")) { nav.push(Screen.Blocks) },
+            Tile(Icons.Filled.Widgets, tr("Віджет"), tr("Кольори, прозорість, що показувати")) { nav.push(Screen.WidgetSettings) },
+            Tile(Icons.Filled.Lock, tr("Захист"), when {
                 lock == null -> tr("Вимкнено")
                 lock.bio -> if (lock.pin) tr("PIN-код і відбиток пальця") else tr("Пароль і відбиток пальця")
                 else -> if (lock.pin) tr("PIN-код") else tr("Пароль")
-            }) { nav.push(Screen.Protection) }
-            NavRow(tr("Питання й відповіді"), tr("Як додати, поділитися, змінити вигляд…")) { nav.push(Screen.Help) }
-            NavRow(tr("Про застосунок"), tr("Автор, Telegram-канал, версія, перевірка")) { nav.push(Screen.About) }
-        }
+            }) { nav.push(Screen.Protection) },
+            Tile(Icons.Filled.QuestionMark, tr("Питання й відповіді"), tr("Як додати, поділитися, змінити вигляд…")) { nav.push(Screen.Help) },
+            Tile(Icons.Filled.Info, tr("Про застосунок"), tr("Автор, Telegram-канал, версія, перевірка")) { nav.push(Screen.About) },
+        ))
     }
 }
 
