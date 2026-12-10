@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -373,7 +374,8 @@ fun HomeScreen(onScan: () -> Unit, onPaste: () -> Unit, onOpenFile: () -> Unit) 
                 var adding by remember { mutableStateOf(false) }
                 // широке вікно (планшет, компʼютер, телефон боком): вміст — колонкою розумної ширини по центру
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = 640.dp).fillMaxSize()) { Today(s ?: BLANK, st) { adding = true } }
+                    val wideWin = st.layout == "pages" && isWide(androidx.compose.ui.platform.LocalConfiguration.current)
+                    Box(Modifier.widthIn(max = if (wideWin) 1280.dp else 640.dp).fillMaxSize()) { Today(s ?: BLANK, st) { adding = true } }
                 }
                 if (adding) AddDialog(s, onScan, onPaste, onOpenFile) { adding = false }
             }
@@ -795,7 +797,10 @@ private fun Today(s: Schedule, st: AppSettings, onAdd: () -> Unit) {
     val showDays = (hasTime && (s.classes.isNotEmpty() || s.days.size > 1)) || s.tables.any { it.byDay.isNotEmpty() }
     // Сторінки — лише коли вікно достатньо високе; у низькому (вікно 2×1, телефон боком, мала висота) —
     // список, де все гортається (інакше таблицям не лишалось місця між шапкою й повзунками)
-    val pages = st.layout == "pages" && androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= 560
+    val conf = androidx.compose.ui.platform.LocalConfiguration.current
+    // широке низьке вікно (довільне вікно, телефон боком, планшет): сторінки ліворуч, шапка й «Зараз» праворуч
+    val twoPane = st.layout == "pages" && isWide(conf)
+    val pages = st.layout == "pages" && (conf.screenHeightDp >= 560 || twoPane)
 
     // Над шпалерами — своє розтягування всієї сторінки (HomeScreen), вбудоване вимкнено
     val overscroll = if (LocalGlass.current != null) null else androidx.compose.foundation.LocalOverscrollConfiguration.current
@@ -846,16 +851,20 @@ private fun Today(s: Schedule, st: AppSettings, onAdd: () -> Unit) {
                 }
             }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
-            Column(Modifier.fillMaxSize()) {
-                Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // перший кадр — лише поточна сторінка (сусідні складаються одразу після нього): відкривається швидше
+            var warm by remember { androidx.compose.runtime.mutableStateOf(false) }
+            LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; androidx.compose.runtime.withFrameNanos { }; warm = true }
+            // шапка, «Зараз» — над сторінками, а в широкому низькому вікні — праворуч від них
+            val side: @Composable () -> Unit = {
                     Header(s, cls, today, onAdd) { nav.push(Screen.Settings) }
                     if (rozklad.app.o.data.TestClock.on) TestBanner(clock)
                     if (needClass) ClassPicker(s)
                     if (fixedStatus) BlockRow(rows[0], ctx)
-                }
+            }
+            val main: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
                 androidx.compose.foundation.pager.HorizontalPager(
                     pager, Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { pagerCoords[0] = it }
-                        .graphicsLayer { translationX = bounce.value }, beyondViewportPageCount = if (st.pageEffect == "stack") 2 else 1,
+                        .graphicsLayer { translationX = bounce.value }, beyondViewportPageCount = if (!warm) 0 else if (st.pageEffect == "stack") 2 else 1,
                     flingBehavior = pageFling(pager, st.pageEffect), key = { pageRows[it].joinToString("+") { b -> b.id } },
                 ) { page ->
                     // до ефекту — «пласка» сторінка (outer), після — вміст усередині ефекту (inner)
@@ -939,9 +948,20 @@ private fun Today(s: Schedule, st: AppSettings, onAdd: () -> Unit) {
                     if (showDays) DaySlider(days, days.indexOf(day).coerceAtLeast(0), todayDay) { i -> day = days[i] }
                 }
             }
+            if (twoPane) Row(Modifier.fillMaxSize()) {
+                Column(Modifier.weight(1.6f).fillMaxHeight().padding(top = 8.dp)) { main() }
+                Column(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding().verticalScroll(androidx.compose.foundation.rememberScrollState())
+                    .padding(end = 12.dp, top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { side() }
+            } else Column(Modifier.fillMaxSize()) {
+                Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { side() }
+                main()
+            }
         }
     }
 }
+
+/** Вікно помітно ширше, ніж вище (і не зовсім вузьке): дві колонки замість однієї. */
+private fun isWide(c: android.content.res.Configuration) = c.screenWidthDp >= 360 && c.screenWidthDp > c.screenHeightDp * 1.25f
 
 /** Усе, що треба блокам, щоб показати вибраний день. */
 class DayCtx(
