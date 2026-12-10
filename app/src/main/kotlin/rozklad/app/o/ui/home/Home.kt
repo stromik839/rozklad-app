@@ -993,12 +993,13 @@ private fun BlockRow(r: List<HomeBlock>, ctx: DayCtx) {
 private fun Header(s: Schedule, cls: String?, today: LocalDate, onAdd: () -> Unit, onSettings: () -> Unit) {
     val library by rozklad.app.o.RozkladApp.store.library.collectAsState()
     var pick by remember { androidx.compose.runtime.mutableStateOf(false) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        // кілька розкладів — торкнутися назви, щоб перемкнутися
-        Column(Modifier.weight(1f).padding(start = 4.dp).then(if (library.size > 1) Modifier.clickable { pick = true } else Modifier)) {
+    val narrow = LocalNarrowHeader.current
+    // назва й дата; кілька розкладів — торкнутися назви, щоб перемкнутися
+    val titleBlock: @Composable (Modifier) -> Unit = { m ->
+        Column(m.padding(start = 4.dp).then(if (library.size > 1) Modifier.clickable { pick = true } else Modifier)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(s.title.ifEmpty { tr("Розклад") }, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-                    maxLines = if (LocalNarrowHeader.current) 2 else 1, overflow = TextOverflow.Ellipsis)
+                    maxLines = if (narrow) 2 else 1, overflow = TextOverflow.Ellipsis)
                 if (library.size > 1) Icon(Icons.Filled.ArrowDropDown, tr("Інший розклад"))
                 androidx.compose.material3.DropdownMenu(pick, { pick = false }) {
                     library.forEach { r ->
@@ -1013,9 +1014,21 @@ private fun Header(s: Schedule, cls: String?, today: LocalDate, onAdd: () -> Uni
             Text(today.format(DATE).replace("ʼ", "’").replaceFirstChar { it.uppercase() },
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+    val buttons: @Composable () -> Unit = {
         if (s.classes.size > 1) ClassButton(s, cls)
         IconButton(onAdd) { Icon(Icons.Filled.Add, tr("Додати")) }
         IconButton(onSettings) { Icon(Icons.Filled.Settings, tr("Налаштування")) }
+    }
+    if (narrow) {
+        // вузька колонка: кнопки окремим рядком, назва й дата — на всю ширину (не ламаються посеред слова)
+        Column {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) { buttons() }
+            titleBlock(Modifier.fillMaxWidth())
+        }
+    } else Row(verticalAlignment = Alignment.CenterVertically) {
+        titleBlock(Modifier.weight(1f))
+        buttons()
     }
 }
 
