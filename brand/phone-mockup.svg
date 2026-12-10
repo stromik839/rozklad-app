@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 760" width="760" height="1520">
+<g transform="translate(10 10) scale(1.0)">
+  <rect x="0" y="0" width="360" height="740" rx="48" fill="#0E0E10" stroke="#2A2A2E" stroke-width="4"/>
+  <rect x="14" y="14" width="332" height="712" rx="36" fill="#121513"/>
+  <circle cx="180" cy="34" r="6" fill="#222"/>
+  <text x="34" y="92" font-family="Inter,Roboto,sans-serif" font-size="26" font-weight="700" fill="#EDEFEA">Мій розклад</text>
+  <text x="34" y="120" font-family="Inter,Roboto,sans-serif" font-size="15" fill="#8E978F">Вівторок</text>
+  <rect x="28" y="140" width="304" height="132" rx="24" fill="#1C2620"/>
+  <text x="48" y="172" font-family="Inter,Roboto,sans-serif" font-size="14" font-weight="600" fill="#43A047">Зараз · 2</text>
+  <text x="48" y="204" font-family="Inter,Roboto,sans-serif" font-size="24" font-weight="700" fill="#EDEFEA">Подія</text>
+  <line x1="48" y1="220" x2="312" y2="220" stroke="#EDEFEA" stroke-opacity="0.18"/>
+  <text x="48" y="256" font-family="Inter,Roboto,sans-serif" font-size="28" font-weight="700" fill="#EDEFEA">25:40</text>
+  <text x="196" y="256" font-family="Inter,Roboto,sans-serif" font-size="18" fill="#8E978F">далі: …</text>
+  <rect x="28" y="288" width="304" height="330" rx="24" fill="#1A1E1B"/>
+  <text x="48" y="320" font-family="Inter,Roboto,sans-serif" font-size="14" font-weight="600" fill="#43A047">Таблиця</text>
+  <text x="54" y="369" font-family="Inter,Roboto,sans-serif" font-size="17" fill="#43A047">1</text>
+  <rect x="96" y="356" width="70" height="12" rx="6" fill="#EDEFEA" fill-opacity="0.55"/>
+  <rect x="210" y="356" width="50" height="12" rx="6" fill="#EDEFEA" fill-opacity="0.35"/>
+  <line x1="40" y1="384" x2="320" y2="384" stroke="#EDEFEA" stroke-opacity="0.14"/>
+  <rect x="40" y="384" width="280" height="44" rx="10" fill="#43A047" fill-opacity="0.28" stroke="#43A047" stroke-width="2"/>
+  <text x="54" y="413" font-family="Inter,Roboto,sans-serif" font-size="17" fill="#43A047">2</text>
+  <rect x="96" y="400" width="93" height="12" rx="6" fill="#EDEFEA" fill-opacity="0.55"/>
+  <rect x="210" y="400" width="87" height="12" rx="6" fill="#EDEFEA" fill-opacity="0.35"/>
+  <line x1="40" y1="428" x2="320" y2="428" stroke="#EDEFEA" stroke-opacity="0.14"/>
+  <rect x="40" y="428" width="280" height="44" rx="10" fill="#43A047" fill-opacity="0.12"/>
+  <text x="54" y="457" font-family="Inter,Roboto,sans-serif" font-size="17" fill="#43A047">3</text>
+  <rect x="96" y="444" width="76" height="12" rx="6" fill="#EDEFEA" fill-opacity="0.55"/>
+  <rect x="210" y="444" width="64" height="12" rx="6" fill="#EDEFEA" fill-opacity="0.35"/>
+  <line x1="40" y1="472" x2="320" y2="472" stroke="#EDEFEA" stroke-opacity="0.14"/>
+  <text x="54" y="501" font-family="Inter,Roboto,sans-serif" font-size="17" fill="#43A047">4</text>
+  <rect x="96" y="488" width="99" height="12" rx="6" fill="#EDEFEA" fill-opacity="0.55"/>
+  <rect x="210" y="488" width="101" height="12" rx="6" fill="#EDEFEA" fill-opacity="0.35"/>
+  <line x1="40" y1="516" x2="320" y2="516" stroke="#EDEFEA" stroke-opacity="0.14"/>
+  <text x="54" y="545" font-family="Inter,Roboto,sans-serif" font-size="17" fill="#43A047">5</text>
+  <rect x="96" y="532" width="82" height="12" rx="6" fill="#EDEFEA" fill-opacity="0.55"/>
+  <rect x="210" y="532" width="78" height="12" rx="6" fill="#EDEFEA" fill-opacity="0.35"/>
+  <line x1="40" y1="560" x2="320" y2="560" stroke="#EDEFEA" stroke-opacity="0.14"/>
+  <text x="54" y="589" font-family="Inter,Roboto,sans-serif" font-size="17" fill="#43A047">6</text>
+  <rect x="96" y="576" width="105" height="12" rx="6" fill="#EDEFEA" fill-opacity="0.55"/>
+  <rect x="210" y="576" width="55" height="12" rx="6" fill="#EDEFEA" fill-opacity="0.35"/>
+  <line x1="82" y1="340" x2="82" y2="604" stroke="#EDEFEA" stroke-opacity="0.14"/>
+  <line x1="196" y1="340" x2="196" y2="604" stroke="#EDEFEA" stroke-opacity="0.14"/>
+  <rect x="28" y="636" width="304" height="52" rx="26" fill="#1A1E1B"/>
+  <rect x="100" y="642" width="64" height="40" rx="20" fill="#43A047" fill-opacity="0.35"/>
+  <text x="52" y="668" font-family="Inter,Roboto,sans-serif" font-size="15" fill="#8E978F">Пн</text>
+  <text x="122" y="668" font-family="Inter,Roboto,sans-serif" font-size="15" font-weight="700" fill="#EDEFEA">Вт</text>
+  <text x="182" y="668" font-family="Inter,Roboto,sans-serif" font-size="15" fill="#8E978F">Ср</text>
+  <text x="242" y="668" font-family="Inter,Roboto,sans-serif" font-size="15" fill="#8E978F">Чт</text>
+  <text x="298" y="668" font-family="Inter,Roboto,sans-serif" font-size="15" fill="#8E978F">Пт</text>
+</g>
+</svg>

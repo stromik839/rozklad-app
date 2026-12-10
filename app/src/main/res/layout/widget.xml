@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- віджет малюється бітмапом (як у Malachite): точні шрифти, кути й прозорість на будь-якому рабочому столі -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/widget_image" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:contentDescription="@string/widget_desc" />
+    <!-- живий відлік до кінця уроку / перерви (на великому віджеті) -->
+    <Chronometer android:id="@+id/widget_timer" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="top|end" android:layout_marginTop="26dp" android:layout_marginEnd="12dp"
+        android:textStyle="bold" android:textSize="22sp" android:visibility="gone" />
+    <!-- той самий відлік унизу, якщо під таблицею є вільне місце -->
+    <Chronometer android:id="@+id/widget_timer_bottom" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="10dp"
+        android:textStyle="bold" android:textSize="30sp" android:visibility="gone" />
+    <!-- великий відлік окремою колонкою праворуч від таблиці; положення задається з коду -->
+    <Chronometer android:id="@+id/widget_timer_row" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="top|start" android:gravity="center_horizontal" android:includeFontPadding="false"
+        android:textStyle="bold" android:textSize="36sp" android:visibility="gone" />
+</FrameLayout>

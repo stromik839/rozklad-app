@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Rozklad" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="bg">#0E1210</color>
+    <color name="icon_bg">#123524</color>
+    <color name="icon_fg">#E8F5EC</color>
+    <color name="icon_accent">#2E8B57</color>
+</resources>
