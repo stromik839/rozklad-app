@@ -369,7 +369,7 @@ fun HomeScreen(onScan: () -> Unit, onPaste: () -> Unit, onOpenFile: () -> Unit) 
     // у режимі сторінок сторінка вгору-вниз не розтягується
     Box(Modifier.fillMaxSize().then(if (glass != null && st.layout != "pages") stretch.modifier else Modifier)) {
         GlassBox(glass, Modifier.fillMaxSize()) {
-            androidx.compose.runtime.CompositionLocalProvider(LocalTableLines provides st.tableLines, LocalDayBar provides st.dayBar, LocalPlainAlpha provides (1f - st.plainClear / 100f).coerceIn(0.05f, 1f)) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalTableLines provides st.tableLines, LocalCompactRows provides (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480), LocalDayBar provides st.dayBar, LocalPlainAlpha provides (1f - st.plainClear / 100f).coerceIn(0.05f, 1f)) {
                 // Без розкладу головний екран теж працює: нотатки, чек-листи, відліки, фото, свої таблиці.
                 var adding by remember { mutableStateOf(false) }
                 // широке вікно (планшет, компʼютер, телефон боком): вміст — колонкою розумної ширини по центру
@@ -933,7 +933,9 @@ private fun Today(s: Schedule, st: AppSettings, onAdd: () -> Unit) {
                         }
                     }
                 }
-                Column(Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            }
+            val sliders: @Composable () -> Unit = {
+                Column(Modifier.navigationBarsPadding().padding(start = if (twoPane) 0.dp else 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (pageRows.size > 1) SegmentSlider(pageRows.map { r -> shortTitle(r[0], s) }, pager.currentPage, null,
                         position = pager.currentPage + pager.currentPageOffsetFraction, small = true) { i ->
                         scope.launch {
@@ -948,13 +950,18 @@ private fun Today(s: Schedule, st: AppSettings, onAdd: () -> Unit) {
                     if (showDays) DaySlider(days, days.indexOf(day).coerceAtLeast(0), todayDay) { i -> day = days[i] }
                 }
             }
+            // широке низьке вікно: ліворуч — лише сторінки на всю висоту; праворуч — шапка, «Зараз» і повзунки
             if (twoPane) Row(Modifier.fillMaxSize()) {
-                Column(Modifier.weight(1.6f).fillMaxHeight().padding(top = 8.dp)) { main() }
-                Column(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding().verticalScroll(androidx.compose.foundation.rememberScrollState())
-                    .padding(end = 12.dp, top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { side() }
+                Column(Modifier.weight(1.6f).fillMaxHeight().padding(top = 8.dp).navigationBarsPadding()) { main() }
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(androidx.compose.foundation.rememberScrollState())
+                    .padding(end = 12.dp, top = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    androidx.compose.runtime.CompositionLocalProvider(LocalNarrowHeader provides true) { side() }
+                    sliders()
+                }
             } else Column(Modifier.fillMaxSize()) {
                 Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { side() }
                 main()
+                sliders()
             }
         }
     }
@@ -990,7 +997,8 @@ private fun Header(s: Schedule, cls: String?, today: LocalDate, onAdd: () -> Uni
         // кілька розкладів — торкнутися назви, щоб перемкнутися
         Column(Modifier.weight(1f).padding(start = 4.dp).then(if (library.size > 1) Modifier.clickable { pick = true } else Modifier)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(s.title.ifEmpty { tr("Розклад") }, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(s.title.ifEmpty { tr("Розклад") }, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                    maxLines = if (LocalNarrowHeader.current) 2 else 1, overflow = TextOverflow.Ellipsis)
                 if (library.size > 1) Icon(Icons.Filled.ArrowDropDown, tr("Інший розклад"))
                 androidx.compose.material3.DropdownMenu(pick, { pick = false }) {
                     library.forEach { r ->
@@ -1301,6 +1309,11 @@ fun insetShape(base: androidx.compose.ui.graphics.Shape, inset: androidx.compose
         }
     }
 
+/** Шапка у вузькій правій колонці: назва може переноситися на два рядки. */
+val LocalNarrowHeader = androidx.compose.runtime.compositionLocalOf { false }
+/** Низьке вікно: рядки таблиць щільніші (менше відступів зверху й знизу), щоб уміщалося більше. */
+val LocalCompactRows = androidx.compose.runtime.compositionLocalOf { false }
+
 /** Показувати смугу дня (налаштування; у прикладі в налаштуваннях — як вибрано). */
 val LocalDayBar = androidx.compose.runtime.compositionLocalOf { true }
 
@@ -1414,7 +1427,7 @@ fun TRow(cells: List<String>, weights: List<Float>, nowRow: Boolean = false, nex
                 // вузький стовпець (номер) — менші відступи, щоб «№» не ставав «…»
                 val narrow = weights.getOrElse(i) { 1f } < 0.5f
                 Text(
-                    t, Modifier.weight(weights.getOrElse(i) { 1f }).padding(horizontal = if (narrow) 4.dp else 8.dp, vertical = if (header) 6.dp else 10.dp),
+                    t, Modifier.weight(weights.getOrElse(i) { 1f }).padding(horizontal = if (narrow) 4.dp else 8.dp, vertical = if (header) (if (LocalCompactRows.current) 4.dp else 6.dp) else if (LocalCompactRows.current) 6.dp else 10.dp),
                     style = if (header) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyLarge,
                     fontWeight = when { header -> FontWeight.SemiBold; nowRow -> FontWeight.Bold; else -> FontWeight.Normal },
                     color = when {
