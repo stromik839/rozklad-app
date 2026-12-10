@@ -100,27 +100,23 @@ object WidgetUpdater {
                     rv.setTextColor(vid, fgc)
                     rv.setTextViewTextSize(vid, android.util.TypedValue.COMPLEX_UNIT_SP, size * st.widget.textScale)
                     if (mine == 3 && android.os.Build.VERSION.SDK_INT >= 31) {
-                        // колонка праворуч від таблиці: центр цифр — у центрі колонки, по висоті — посередині таблиці
-                        // відлік займає всю ширину колонки і сам центрується в ній (не вгадуємо ширину цифр)
-                        val (cy, colLeft, padR, bw) = rowTimer
-                        val k = wDp * app.resources.displayMetrics.density / bw   // картинка розтягується на весь віджет
-                        val px = size * st.widget.textScale * app.resources.displayMetrics.scaledDensity
-                        // Положення — за справжнім системним шрифтом (у кожного шрифту цифри сидять у рядку по-своєму):
-                        // центр цифр має бути рівно в cy. Без запасу шрифту (includeFontPadding=false) верх поля = baseline + ascent.
-                        val paint = android.graphics.Paint().apply {
-                            textSize = px
-                            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
-                        }
-                        val digits = android.graphics.Rect().also { paint.getTextBounds("0123456789:", 0, 11, it) }
-                        val baseline = cy * k - (digits.top + digits.bottom) / 2f
-                        val top = baseline + paint.fontMetrics.ascent
-                        rv.setViewLayoutMargin(vid, RemoteViews.MARGIN_TOP, top, android.util.TypedValue.COMPLEX_UNIT_PX)
-                        rv.setViewLayoutMargin(vid, RemoteViews.MARGIN_START, colLeft * k, android.util.TypedValue.COMPLEX_UNIT_PX)
-                        rv.setViewLayoutMargin(vid, RemoteViews.MARGIN_END, padR * k, android.util.TypedValue.COMPLEX_UNIT_PX)
+                        // блок «підпис + цифри» займає відведений прямокутник і центрується в ньому сам
+                        val (bl, bt, br, bb) = timerBox
+                        val k = wDp * app.resources.displayMetrics.density / timerBmpW   // картинка розтягується на весь віджет
+                        val dm = android.util.TypedValue.COMPLEX_UNIT_PX
+                        rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_TOP, bt * k, dm)
+                        rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_START, bl * k, dm)
+                        rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_END, (timerBmpW - br) * k, dm)
+                        rv.setViewLayoutHeight(R.id.widget_timer_box, (bb - bt) * k, dm)
+                        rv.setTextViewText(R.id.widget_timer_label, timerLabel(timerToEnd))
+                        rv.setTextColor(R.id.widget_timer_label, ColorUtils.setAlphaComponent(fgc, 170))
+                        rv.setTextViewTextSize(R.id.widget_timer_label, android.util.TypedValue.COMPLEX_UNIT_DIP, 12 * st.widget.textScale)
+                        rv.setViewVisibility(R.id.widget_timer_box, android.view.View.VISIBLE)
                     }
                 } else {
                     rv.setChronometer(vid, 0, null, false)
                     rv.setViewVisibility(vid, android.view.View.GONE)
+                    if (mine == 3) rv.setViewVisibility(R.id.widget_timer_box, android.view.View.GONE)
                 }
             }
             val open = PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -156,7 +152,10 @@ object WidgetUpdater {
     /** Де намальовано місце для відліку в останній картинці: 0 — немає, 1 — вгорі праворуч, 2 — унизу, 3 — у рядку події праворуч. */
     private var lastTimerPlace = 0
     /** Для місця 3: верх рядка, його висота і правий відступ (у пікселях картинки) та ширина картинки. */
-    private var rowTimer = floatArrayOf(0f, 0f, 0f, 0f)
+    /** Місце для великого відліку (left, top, right, bottom) у пікселях картинки. */
+    private var timerBox = floatArrayOf(0f, 0f, 0f, 0f)
+    private var timerBmpW = 1f
+    private var timerToEnd = false
 
 
     private data class Line(val num: String, val time: String, val text: String, val now: Boolean, val next: Boolean)
@@ -353,22 +352,14 @@ object WidgetUpdater {
             val topRows = if (withBottom) lines else lines.drop((focus - 1).coerceIn(0, maxOf(0, lines.size - fitTop))).take(fitTop)
             y = table(topRows, y, pad, w - pad, showTimes, rh)
             // Відлік — по центру ширини і рівно посередині між верхньою таблицею і нижніми: блок
-            // «підпис + цифри» рахується за ВИДИМИМИ межами тексту (а не за повним розміром шрифту),
-            // тож однакові проміжки зверху й знизу за будь-якого системного шрифту.
+            // «підпис + цифри» — живі тексти віджета в одному стовпчику, система центрує їх у цьому місці
+            // за справжнім шрифтом, тож проміжки зверху й знизу однакові за будь-якого системного шрифту.
             val areaTop = y
             y = areaTop + timerH
-            val label = timerLabel(toEnd)
-            val lb = android.graphics.Rect().also { tl.getTextBounds(label, 0, label.length, it) }
-            val dp = Paint().apply { textSize = digitsH; typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD) }
-            val db = android.graphics.Rect().also { dp.getTextBounds("0123456789:", 0, 11, it) }
             val hb = android.graphics.Rect().also { hp.getTextBounds("ДЧ", 0, 2, it) }
             // низ вільного місця — верх заголовків нижніх таблиць (або край, якщо їх немає)
             val areaBottom = if (withBottom) y + hp.textSize + hb.top else y - 4 * d
-            val gapV = 8 * d
-            val block = lb.height() + gapV + db.height()
-            val blockTop = areaTop + (areaBottom - areaTop - block) / 2f
-            c.drawText(label, w / 2f, blockTop - lb.top, tl)
-            rowTimer = floatArrayOf(blockTop + lb.height() + gapV + db.height() / 2f, 0f, 0f, w.toFloat())
+            timerBox = floatArrayOf(0f, areaTop, w.toFloat(), areaBottom); timerBmpW = w.toFloat(); timerToEnd = toEnd
             if (withBottom) {
                 val g = 12 * d
                 val cw = (w - 2 * pad - g) / 2f
@@ -413,7 +404,6 @@ object WidgetUpdater {
         }
         // колонка праворуч: відлік, а під ним (якщо є місце) — розклад часу з перервами
         if (lastTimerPlace == 3) {
-            val cx = (tableR + w) / 2f
             val tl = Paint(text).apply { textSize = 12 * d * ws.textScale; color = dim; textAlign = Paint.Align.CENTER }
             val digitsH = 36 * ws.textScale * context.resources.displayMetrics.scaledDensity
             val gap = 6 * d
@@ -426,9 +416,7 @@ object WidgetUpdater {
             // без часу — відлік по центру висоти віджета; з часом — по центру над ним
             val top = if (!withBells) h / 2f - groupH / 2f
                 else maxOf(tableTop, ((h - pad * 0.6f - bellsH - 10 * d) + tableTop) / 2f - groupH / 2f)
-            c.drawText(timerLabel(toEnd), cx, top + tl.textSize * 0.8f, tl)
-            val digitsCenterY = top + tl.textSize + gap + digitsH / 2f
-            rowTimer = floatArrayOf(digitsCenterY, tableR, 0f, w.toFloat())
+            timerBox = floatArrayOf(tableR, top - 8 * d, w.toFloat(), top + groupH + 8 * d); timerBmpW = w.toFloat(); timerToEnd = toEnd
             if (withBells) {
                 val cl = tableR + 10 * d; val cr = w - pad
                 var by = h - pad * 0.6f - bellsH
