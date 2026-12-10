@@ -117,7 +117,9 @@ object WidgetUpdater {
                         val dB = android.graphics.Rect().also { dP.getTextBounds("0123456789:", 0, 11, it) }
                         val lab = timerLabel(timerToEnd)
                         val lB = android.graphics.Rect().also { lP.getTextBounds(lab, 0, lab.length, it) }
-                        val off = ((dP.fontMetrics.descent - dB.bottom) - (lB.top - lP.fontMetrics.ascent)) / 2f
+                        // підпис майже весь із малих літер: на око його верх — верх малих літер, а не великої «Д»
+                        val xB = android.graphics.Rect().also { lP.getTextBounds("оа", 0, 2, it) }
+                        val off = ((dP.fontMetrics.descent - dB.bottom) - (maxOf(lB.top, xB.top) - lP.fontMetrics.ascent)) / 2f
                         rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_TOP, (bt * kv + off).coerceAtLeast(0f), dm)
                         rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_BOTTOM, ((timerBmpH - bb) * kv - off).coerceAtLeast(0f), dm)
                         rv.setTextViewText(R.id.widget_timer_label, timerLabel(timerToEnd))
