@@ -81,7 +81,7 @@ import rozklad.app.o.ui.components.SettingsPage
 import rozklad.app.o.ui.components.SliderRow
 import rozklad.app.o.ui.components.SwitchRow
 
-/** Сторінка з заголовком і «назад» (як у Malachite). */
+/** Сторінка з заголовком і «назад». */
 @Composable
 fun Page(title: String, preview: (@Composable () -> Unit)? = null, help: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val nav = LocalNav.current
@@ -393,12 +393,30 @@ fun AboutScreen() {
                         colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(MaterialTheme.colorScheme.onPrimary))
                 }
                 Spacer(Modifier.width(14.dp))
-                Text(AUTHOR_NAME, style = MaterialTheme.typography.titleMedium)
+                Column {
+                    Text(rozklad.app.o.Credits.CREATOR_DISPLAY, style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Код написав: %1", rozklad.app.o.Credits.CODE_BY), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             NavRow(tr("Telegram-канал"), tr("Новини й оновлення застосунку")) {
-                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AUTHOR_TELEGRAM))) }
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(rozklad.app.o.Credits.CREATOR_LINK))) }
             }
-            Hint(tr("© 2026 %1. Код застосунку належить автору; видавати за свій і публікувати не можна.", AUTHOR_NAME))
+            NavRow(tr("Вихідний код"), tr("GitHub: усе відкрито, можна перевірити")) {
+                rozklad.app.o.data.AppLock.goingAway()
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(rozklad.app.o.Credits.SOURCE_URL))) }
+            }
+        }
+        Group(tr("Ліцензія")) {
+            Text(rozklad.app.o.Credits.LICENSE_NAME, style = MaterialTheme.typography.bodyMedium)
+            Hint(tr("Код відкритий: його можна вивчати, змінювати й поширювати на тих самих умовах. Автора (ім’я та знак) прибирати не можна, а чужу зміну не можна видавати за оригінал — змінена версія має бути позначена. Застосунок дається «як є», без гарантій."))
+        }
+        if (rozklad.app.o.Credits.MODIFIED_BY.isNotEmpty()) Group(tr("Змінили код")) {
+            rozklad.app.o.Credits.MODIFIED_BY.forEach { m ->
+                NavRow(m.name, m.what) {
+                    if (m.link.isNotEmpty()) runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(m.link))) }
+                }
+            }
         }
         Group(tr("Безпека")) {
             Hint(tr("Розклад, отриманий за QR, кодом чи файлом, — лише текст і числа: він ніколи не виконується. ") +
@@ -434,8 +452,6 @@ private fun ErrorLogGroup() {
     }
 }
 
-const val AUTHOR_NAME = "𝗞𝗿𝘆𝘀𝗺𝗲𝗱 𝗱𝗲𝘃𝗲𝗹𝗼𝗽𝗲𝗿"
-const val AUTHOR_TELEGRAM = "https://t.me/+Awp124F8mthjNDIy"
 
 
 /** «Уявний час»: подивитися, як усе виглядає під час події, навіть коли його зараз немає. */

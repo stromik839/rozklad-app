@@ -7,7 +7,7 @@ import android.graphics.Color
 import kotlin.math.abs
 
 /**
- * Колір значка на робочому столі (як у Malachite).
+ * Колір значка на робочому столі.
  *
  * Android не вміє перефарбувати значок встановленого застосунку, зате дозволяє кілька входів
  * (activity-alias) з різними значками, з яких увімкнено один. Значок є в кольорах усіх акцентів,
@@ -17,7 +17,7 @@ import kotlin.math.abs
  */
 object AppIcon {
     private val ALIASES = mapOf(
-        Accent.MALACHITE to "IconMalachite", Accent.RED to "IconRed", Accent.ORANGE to "IconOrange",
+        Accent.EMERALD to "IconEmerald", Accent.RED to "IconRed", Accent.ORANGE to "IconOrange",
         Accent.YELLOW to "IconYellow", Accent.GREEN to "IconGreen", Accent.CYAN to "IconCyan",
         Accent.BLUE to "IconBlue", Accent.VIOLET to "IconViolet",
     )

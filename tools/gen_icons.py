@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Значки «Розкладу» в кольорах акцентів (як у Malachite): ic_launcher_<колір> + рядки для маніфесту."""
+"""Значки «Розкладу» в кольорах акцентів: ic_launcher_<колір> + рядки для маніфесту."""
 import colorsys, os
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'app', 'src', 'main', 'res')
 ACCENTS = {  # назва alias → колір акценту (як Accent у data/Settings.kt)
-    'malachite': 0x2E8B57, 'red': 0xE53935, 'orange': 0xFB8C00, 'yellow': 0xFDD835, 'green': 0x43A047,
+    'emerald': 0x2E8B57, 'red': 0xE53935, 'orange': 0xFB8C00, 'yellow': 0xFDD835, 'green': 0x43A047,
     'cyan': 0x29B6F6, 'blue': 0x1E88E5, 'violet': 0x8E24AA, 'grey': 0x9E9E9E,
 }
 def hx(r, g, b): return '#FF%02X%02X%02X' % tuple(round(v * 255) for v in (r, g, b))

@@ -31,7 +31,7 @@ private fun hslRaw(h: Float, s: Float, l: Float): Color {
 private fun toHsl(c: Color): FloatArray = FloatArray(3).also { ColorUtils.colorToHSL(c.toArgb(), it) }
 
 /**
- * Уся схема кольорів з одного акценту (формула Malachite): темна — темний фон з відтінком
+ * Уся схема кольорів з одного акценту: темна — темний фон з відтінком
  * акценту, AMOLED — чорний, світла — м’який білий.
  */
 fun schemeFromSeed(seed: Color, shade: Shade, background: Color? = null, surface: Color? = null): ColorScheme {
@@ -40,7 +40,7 @@ fun schemeFromSeed(seed: Color, shade: Shade, background: Color? = null, surface
     val s0 = hslSeed[1]
     val l0 = hslSeed[2]
     // Білий, чорний чи сірий акцент не має свого відтінку: його «відтінок» 0° — це червоний.
-    // Такий акцент дає нейтральну сіру тему (як у Malachite для чорно-білих обкладинок), а не червонувату.
+    // Такий акцент дає нейтральну сіру тему, а не червонувату.
     val k = if (s0 < 0.10f || l0 > 0.94f || l0 < 0.06f) 0f else 1f
     val grey = 1f - k
     fun hsl(hh: Float, ss: Float, ll: Float) = hslRaw(hh, ss * k, ll)
@@ -92,7 +92,7 @@ fun AppSettings.accentColor(): Color =
         ?: if (accent == Accent.CUSTOM) Color(customAccent.toInt()) else Color(accent.argb.toInt())
 
 /**
- * Колір теми зі шпалер (як у Malachite з обкладинки): яскравий колір фото; чорно-біле фото дає
+ * Колір теми зі шпалер: яскравий колір фото; чорно-біле фото дає
  * нейтральну тему — сірий колір, з якого [schemeFromSeed] будує сіру схему. Рахується раз на фото.
  */
 object WallColors {
@@ -151,7 +151,7 @@ val LocalLook = staticCompositionLocalOf { RozkladLook(Color(0xFF2E8B57), Color(
 @Composable
 fun RozkladTheme(s: AppSettings, content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
-    // зміна кольору (інший акцент, інші шпалери) — плавно, як у Malachite
+    // зміна кольору (інший акцент, інші шпалери) — плавно
     val seed by androidx.compose.animation.animateColorAsState(s.accentColor(), androidx.compose.animation.core.tween(350), label = "seed")
     val scheme = schemeFromSeed(seed, s.shade(dark), s.customBackground?.let { Color(it.toInt()) }, s.customSurface?.let { Color(it.toInt()) })
     val light = s.shade(dark) == Shade.LIGHT

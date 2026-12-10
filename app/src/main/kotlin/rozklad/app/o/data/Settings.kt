@@ -12,10 +12,10 @@ enum class ThemeMode(private val key: String) {
     val title: String get() = tr(key)
 }
 
-/** Готові кольори акценту (як у Malachite) + свій. */
+/** Готові кольори акценту + свій. */
 @Serializable
 enum class Accent(private val key: String, val argb: Long) {
-    MALACHITE("Смарагдовий", 0xFF2E8B57),
+    EMERALD("Смарагдовий", 0xFF2E8B57),
     RED("Червоний", 0xFFE53935),
     ORANGE("Помаранчевий", 0xFFFB8C00),
     YELLOW("Жовтий", 0xFFFDD835),
@@ -117,7 +117,7 @@ data class WallpaperSettings(
     val blur: Int = 0,             // розмиття під таблицями 0–100
 )
 
-/** Віджет (один, підлаштовується під розмір — як у Malachite). */
+/** Віджет (один, підлаштовується під розмір). */
 @Serializable
 data class WidgetSettings(
     val show: String = "auto",     // auto | lessons | bells | both
@@ -152,7 +152,7 @@ data class AppSettings(
     /** Закріплені автори: id розкладу → відкритий ключ (base64), щоб підробку оновлення було видно. */
     val pins: Map<String, String> = emptyMap(),
     val introShown: Boolean = false,
-    /** Кольори теми — від шпалер (як у Malachite від обкладинки). */
+    /** Кольори теми — від шпалер. */
     val accentFromWallpaper: Boolean = false,
     /** Мова: "system", "uk", "ru", "en". */
     val language: String = "uk",

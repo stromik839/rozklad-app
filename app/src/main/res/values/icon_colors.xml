@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- згенеровано tools/gen_icons.py -->
 <resources>
-    <color name="icon_bg_malachite">#FF182A20</color>
+    <color name="icon_bg_emerald">#FF182A20</color>
     <color name="icon_bg_red">#FF2F1413</color>
     <color name="icon_bg_orange">#FF33230F</color>
     <color name="icon_bg_yellow">#FF332C0F</color>
