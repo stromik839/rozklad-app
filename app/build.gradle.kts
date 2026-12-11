@@ -90,4 +90,5 @@ dependencies {
     implementation(libs.androidx.palette)
     implementation(libs.zxing.core)
     implementation(libs.zxing.embedded) { isTransitive = false }
+    implementation(libs.gms.code.scanner)
 }
