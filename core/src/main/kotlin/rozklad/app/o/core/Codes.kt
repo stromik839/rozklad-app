@@ -33,6 +33,39 @@ object Codes {
         val verified: Boolean by lazy { signed && Sign.verify(json.toByteArray(Charsets.UTF_8), signature!!, authorKey!!) }
     }
 
+    /**
+     * Довгий код — кількома QR-кодами по черзі: один щільний QR великого розкладу камера не
+     * розбирає. Частина: «RZP<номер>/<скільки>:<мітка>:<шматок>» — лише символи, які QR пише
+     * найщільніше (цифри, великі літери, «/», «:»).
+     */
+    fun split(code: String, size: Int = PART_SIZE): List<String> {
+        if (code.length <= size) return listOf(code)
+        val chunks = code.chunked(size)
+        val tag = (code.hashCode().toLong() and 0xFFFFFFL).toString(36).uppercase()
+        return chunks.mapIndexed { i, c -> "RZP${i + 1}/${chunks.size}:$tag:$c" }
+    }
+
+    const val PART_SIZE = 600
+
+    /** Збирає частини, відскановані в будь-якому порядку; повний код — коли є всі. */
+    class Joiner {
+        private var tag: String? = null
+        private val parts = HashMap<Int, String>()
+        var total = 0; private set
+        val have: Int get() = parts.size
+
+        /** Повний код, коли зібрано все; null — ще ні (або це не частина). */
+        fun add(text: String): String? {
+            val m = Regex("^RZP(\\d+)/(\\d+):([0-9A-Z]+):(.+)$").find(text.trim()) ?: return null
+            val (i, n, t, c) = m.destructured
+            if (t != tag) { tag = t; parts.clear(); total = n.toInt() }
+            parts[i.toInt()] = c
+            return if (parts.size == total && (1..total).all { it in parts }) (1..total).joinToString("") { parts[it]!! } else null
+        }
+    }
+
+    fun isPart(text: String) = text.trim().startsWith("RZP")
+
     /** Найдовший код у тексті (повідомлення, вставлений текст), або null. */
     fun extract(text: String?): String? =
         text?.uppercase()?.let { t -> CODE.findAll(t).map { it.value }.maxByOrNull { it.length } }

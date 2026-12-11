@@ -10,6 +10,8 @@ import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
@@ -176,7 +178,7 @@ fun ShareScreen() {
     var chosen by remember { mutableStateOf(available.filter { it in SCHEDULE_PARTS }.toSet()) }
     var onlyClass by remember { mutableStateOf<String?>(null) }
     var code by remember { mutableStateOf<String?>(null) }
-    var qr by remember { mutableStateOf<Bitmap?>(null) }
+    var qr by remember { mutableStateOf<List<Bitmap>?>(null) }
     var tooBig by remember { mutableStateOf(false) }
     fun makeCode(): String? = runCatching { Exchange.code(sch, chosen, onlyClass, st) }
         .onFailure { Toast.makeText(context, tr("Не вдалося підписати: %1", it.message), Toast.LENGTH_LONG).show() }.getOrNull()
@@ -202,7 +204,7 @@ fun ShareScreen() {
         Group(tr("Як")) {
             Button({
                 code = makeCode()
-                qr = code?.let { Exchange.qr(it) }
+                qr = code?.let { Exchange.qrs(it) }?.takeIf { it.isNotEmpty() }
                 tooBig = code != null && qr == null
             }, Modifier.fillMaxWidth(), enabled = chosen.any { it != Part.WALLPAPER }) { Text(tr("Показати QR-код")) }
             OutlinedButton({ makeCode()?.let { shareText(context, it) } }, Modifier.fillMaxWidth(), enabled = chosen.any { it != Part.WALLPAPER }) { Text(tr("Надіслати код (Telegram, Viber…)")) }
@@ -222,9 +224,24 @@ fun ShareScreen() {
             }, Modifier.fillMaxWidth(), enabled = chosen.isNotEmpty()) { Text(tr("Надіслати файлом")) }
             Hint(tr("Код і QR підписані вашим ключем (відбиток %1). Шпалери — лише файлом.", runCatching { AuthorKey.fingerprint() }.getOrDefault("—")))
         }
-        val bmp = qr
-        if (bmp != null) Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(16.dp)).background(Color.White).padding(8.dp)) {
-            Image(bmp.asImageBitmap(), tr("QR-код розкладу"), Modifier.fillMaxWidth().aspectRatio(1f))
+        val codes = qr
+        if (codes != null) {
+            // a long schedule: several codes in turn; the scanner gathers them in any order
+            var shown by remember(codes) { mutableStateOf(0) }
+            var paused by remember(codes) { mutableStateOf(false) }
+            if (codes.size > 1) LaunchedEffect(codes, paused) {
+                while (!paused) { kotlinx.coroutines.delay(1400); shown = (shown + 1) % codes.size }
+            }
+            Box(
+                Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(16.dp)).background(Color.White).padding(8.dp)
+                    .clickable(enabled = codes.size > 1) { if (paused) shown = (shown + 1) % codes.size else paused = true },
+            ) {
+                Image(codes[shown.coerceIn(0, codes.lastIndex)].asImageBitmap(), tr("QR-код розкладу"), Modifier.fillMaxWidth().aspectRatio(1f))
+            }
+            if (codes.size > 1) Hint(
+                tr("Частина %1 з %2. Коди змінюються самі — тримайте сканер «Розкладу» наведеним, поки він не збере всі.", shown + 1, codes.size) +
+                    (if (paused) " " + tr("Пауза: торкніться коду, щоб показати наступний.") else ""),
+            )
         }
         if (tooBig) Text(tr("Розклад не вміщується в один QR-код. Виберіть когось одного або надішліть файлом."), color = MaterialTheme.colorScheme.error)
     }

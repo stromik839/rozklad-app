@@ -72,6 +72,9 @@ class QrScanActivity : ComponentActivity() {
 
     private val worker = Executors.newSingleThreadExecutor()
     private val done = AtomicBoolean(false)
+    private val joiner = rozklad.app.o.core.Codes.Joiner()
+    /** Parts of a long code gathered so far (have, total); null — a single code. */
+    private val progress = androidx.compose.runtime.mutableStateOf<Pair<Int, Int>?>(null)
     private var camera: Camera? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -112,6 +115,12 @@ class QrScanActivity : ComponentActivity() {
                 Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(20.dp)
                     .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(16.dp)).padding(14.dp),
             ) {
+                val p = progress.value
+                if (p != null) Text(
+                    tr("Зібрано %1 з %2", p.first, p.second),
+                    color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                    style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                )
                 Text(
                     if (denied) tr("Без доступу до камери сканувати не вийде. Можна відкрити скриншот QR-коду через «Файл».")
                     else tr("Наведіть камеру на QR-код розкладу. Великий код — ближче, щоб він заповнив рамку."),
@@ -154,7 +163,14 @@ class QrScanActivity : ComponentActivity() {
                     val text = runCatching { reader.decode(BinaryBitmap(HybridBinarizer(src)), hints).text }.getOrNull()
                         ?: runCatching { reader.decode(BinaryBitmap(HybridBinarizer(src.invert())), hints).text }.getOrNull()
                     reader.reset()
-                    if (text != null) found(text)
+                    if (text != null) {
+                        if (!rozklad.app.o.core.Codes.isPart(text)) found(text)
+                        else synchronized(joiner) {
+                            val full = joiner.add(text)
+                            runOnUiThread { progress.value = joiner.have to joiner.total }
+                            if (full != null) found(full)
+                        }
+                    }
                 }
                 image.close()
             }

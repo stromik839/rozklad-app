@@ -307,6 +307,9 @@ object Exchange {
         return FileProvider.getUriForFile(context, context.packageName + ".files", f)
     }
 
+    /** QR-коди коду: один, або кілька частин для довгого коду (показуються по черзі). */
+    fun qrs(code: String): List<Bitmap> = rozklad.app.o.core.Codes.split(code).mapNotNull { qr(it) }
+
     /** QR-код (null — не вміщується: тоді лише файлом або по одній групі). */
     fun qr(code: String, size: Int = 900): Bitmap? = runCatching {
         val hints = mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.L, EncodeHintType.MARGIN to 2)
