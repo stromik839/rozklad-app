@@ -3,32 +3,32 @@
 <rect id="background" width="1920" height="1080" fill="url(#bg)"/>
 <g id="logo" transform="translate(150 250) scale(1.3888888888888888)"><rect width="108" height="108" rx="26" fill="#1C1C1E" stroke="rgba(241,242,241,0.14)" stroke-width="1.5"/><g transform="translate(54 54) scale(1.05) translate(-54 -54)"><path d="M32,54.3 H76 V63.7 H32 Z" fill="#949494"/><path d="M32,35 H76 V45 H32 Z" fill="#F0F0F0"/><path d="M32,35 H76 V73 H32 Z M32,54.3 H76 M32,63.7 H76 M44,45 V73" fill="none" stroke="#F0F0F0" stroke-width="3" stroke-linejoin="round"/></g></g>
 <g id="texts"><text x="144" y="540" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="132" font-weight="700" fill="#F1F2F1" text-anchor="start" >Rozklad</text>
-<text x="150" y="622" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="40" font-weight="400" fill="#A6A6AB" text-anchor="start" >Розклад чого завгодно: події,</text>
-<text x="150" y="676" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="40" font-weight="400" fill="#A6A6AB" text-anchor="start" >таблиці, нотатки, чек-листи й віджет.</text>
+<text x="150" y="622" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="40" font-weight="400" fill="#A6A6AB" text-anchor="start" >A schedule of anything: events,</text>
+<text x="150" y="676" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="40" font-weight="400" fill="#A6A6AB" text-anchor="start" >tables, notes, checklists and a widget.</text>
 </g><g id="pills">
 <rect x="150" y="770" width="102" height="58" rx="29" fill="#1C1C1E" stroke="rgba(241,242,241,0.14)" stroke-width="2"/>
 <text x="201.0" y="808" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="26" font-weight="500" fill="#F1F2F1" text-anchor="middle" >v2.0</text>
 <rect x="268" y="770" width="204" height="58" rx="29" fill="#1C1C1E" stroke="rgba(241,242,241,0.14)" stroke-width="2"/>
 <text x="370.0" y="808" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="26" font-weight="500" fill="#F1F2F1" text-anchor="middle" >Android 8+</text>
-<rect x="488" y="770" width="221" height="58" rx="29" fill="#1C1C1E" stroke="rgba(241,242,241,0.14)" stroke-width="2"/>
-<text x="598.5" y="808" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="26" font-weight="500" fill="#F1F2F1" text-anchor="middle" >Без сервера</text>
+<rect x="488" y="770" width="187" height="58" rx="29" fill="#1C1C1E" stroke="rgba(241,242,241,0.14)" stroke-width="2"/>
+<text x="581.5" y="808" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="26" font-weight="500" fill="#F1F2F1" text-anchor="middle" >No server</text>
 </g>
 <g id="phone" transform="translate(1170 90)">
 <rect x="-14" y="-14" width="628" height="928" rx="66" fill="#050505" stroke="#2C2C2F" stroke-width="3"/>
 <rect width="600" height="900" rx="54" fill="#121213"/>
 <clipPath id="screen"><rect width="600" height="900" rx="54"/></clipPath><g clip-path="url(#screen)">
-<text x="36" y="92" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="36" font-weight="700" fill="#F1F2F1" text-anchor="start" >Мій день</text>
-<text x="36" y="126" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#A6A6AB" text-anchor="start" >Четвер, 11 грудня</text>
+<text x="36" y="92" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="36" font-weight="700" fill="#F1F2F1" text-anchor="start" >My day</text>
+<text x="36" y="126" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#A6A6AB" text-anchor="start" >Thursday, 11 December</text>
 <g stroke="#F1F2F1" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M478 80 h28 M492 66 v28"/></g><path transform="translate(535 63) scale(1.45)" fill="#F1F2F1" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
 <g id="now-card"><rect x="24" y="148" width="552" height="264" rx="28" fill="#1C1C1E" stroke="rgba(241,242,241,0.14)" stroke-width="2"/>
-<text x="46" y="188" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="600" fill="#F1F2F1" text-anchor="start" >Зараз · подія 2</text>
-<text x="54" y="234" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="36" font-weight="700" fill="#F1F2F1" text-anchor="start" >Зустріч</text>
+<text x="46" y="188" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="600" fill="#F1F2F1" text-anchor="start" >Now · event 2</text>
+<text x="54" y="234" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="36" font-weight="700" fill="#F1F2F1" text-anchor="start" >Meeting</text>
 <path d="M46 254 H554" stroke="rgba(241,242,241,0.14)" stroke-width="2"/>
 <path d="M300 254 V340" stroke="rgba(241,242,241,0.14)" stroke-width="2"/>
-<text x="58" y="284" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="19" font-weight="400" fill="#A6A6AB" text-anchor="start" >До кінця</text>
+<text x="58" y="284" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="19" font-weight="400" fill="#A6A6AB" text-anchor="start" >Left</text>
 <text x="58" y="328" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="42" font-weight="700" fill="#F1F2F1" text-anchor="start" >42:29</text>
-<text x="320" y="284" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="19" font-weight="400" fill="#A6A6AB" text-anchor="start" >Пауза</text>
-<text x="320" y="328" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="42" font-weight="700" fill="#F1F2F1" text-anchor="start" >15 хв</text>
+<text x="320" y="284" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="19" font-weight="400" fill="#A6A6AB" text-anchor="start" >Break</text>
+<text x="320" y="328" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="42" font-weight="700" fill="#F1F2F1" text-anchor="start" >15 min</text>
 <path d="M46 340 H554" stroke="rgba(241,242,241,0.14)" stroke-width="2"/>
 <rect x="58.0" y="362" width="88.8" height="9" rx="3" fill="rgba(241,248,243,0.45)"/>
 <rect x="154.8" y="362" width="88.8" height="9" rx="3" fill="rgba(241,242,241,0.16)"/>
@@ -41,32 +41,32 @@
 <text x="534" y="400" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="16" font-weight="400" fill="#A6A6AB" text-anchor="end" >13:05</text>
 </g>
 <g id="table"><rect x="24" y="430" width="552" height="334" rx="28" fill="#1C1C1E" stroke="rgba(241,242,241,0.14)" stroke-width="2"/>
-<text x="46" y="474" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="600" fill="#F1F2F1" text-anchor="start" >Події · четвер</text>
-<text x="64" y="514" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="17" font-weight="600" fill="#A6A6AB" text-anchor="middle" >№</text><text x="108" y="514" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="17" font-weight="600" fill="#A6A6AB" text-anchor="start" >Час</text><text x="300" y="514" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="17" font-weight="600" fill="#A6A6AB" text-anchor="start" >Подія</text>
+<text x="46" y="474" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="600" fill="#F1F2F1" text-anchor="start" >Events · Thursday</text>
+<text x="64" y="514" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="17" font-weight="600" fill="#A6A6AB" text-anchor="middle" >#</text><text x="108" y="514" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="17" font-weight="600" fill="#A6A6AB" text-anchor="start" >Time</text><text x="300" y="514" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="17" font-weight="600" fill="#A6A6AB" text-anchor="start" >Event</text>
 <path d="M46 528 H554" stroke="rgba(241,242,241,0.14)" stroke-width="2"/>
 <text x="64" y="557" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="middle" >1</text>
 <text x="108" y="557" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="start" >08:30–09:15</text>
-<text x="300" y="557" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="start" >Планування</text>
+<text x="300" y="557" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="start" >Planning</text>
 <path d="M46 570 H554" stroke="rgba(241,242,241,0.14)" stroke-width="1.5"/>
 <rect x="46" y="573" width="508" height="36" rx="10" fill="rgba(241,248,243,0.20)" stroke="#F1F8F3" stroke-width="2.5"/>
 <text x="64" y="599" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="700" fill="#F1F2F1" text-anchor="middle" >2</text>
 <text x="108" y="599" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="700" fill="#F1F2F1" text-anchor="start" >09:20–10:05</text>
-<text x="300" y="599" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="700" fill="#F1F2F1" text-anchor="start" >Зустріч</text>
+<text x="300" y="599" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="700" fill="#F1F2F1" text-anchor="start" >Meeting</text>
 <path d="M46 612 H554" stroke="rgba(241,242,241,0.14)" stroke-width="1.5"/>
 <rect x="46" y="615" width="508" height="36" rx="10" fill="rgba(241,248,243,0.10)"/>
 <text x="64" y="641" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="middle" >3</text>
 <text x="108" y="641" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="start" >10:20–11:05</text>
-<text x="300" y="641" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="start" >Пошта</text>
+<text x="300" y="641" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="start" >Mail</text>
 <path d="M46 654 H554" stroke="rgba(241,242,241,0.14)" stroke-width="1.5"/>
 <text x="64" y="683" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="middle" >4</text>
 <text x="108" y="683" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="start" >11:20–12:05</text>
-<text x="300" y="683" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="start" >Обід</text>
+<text x="300" y="683" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="start" >Lunch</text>
 <path d="M46 696 H554" stroke="rgba(241,242,241,0.14)" stroke-width="1.5"/>
 <text x="64" y="725" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="middle" >5</text>
 <text x="108" y="725" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="start" >12:20–13:05</text>
-<text x="300" y="725" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="start" >Спорт</text>
+<text x="300" y="725" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#F1F2F1" text-anchor="start" >Sport</text>
 <path d="M94 490 V738 M284 490 V738" stroke="rgba(241,242,241,0.14)" stroke-width="1.5"/>
 </g>
-<g id="sliders"><rect x="24" y="778" width="552" height="48" rx="24" fill="#1C1C1E" stroke="rgba(241,242,241,0.14)" stroke-width="2"/><rect x="30.0" y="784" width="98.4" height="36" rx="18" fill="#2A2A2D"/><text x="79.2" y="808.48" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="18" font-weight="700" fill="#F1F2F1" text-anchor="middle" >Події</text><text x="189.6" y="808.48" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="18" font-weight="500" fill="#A6A6AB" text-anchor="middle" >Час</text><text x="300.0" y="808.48" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="18" font-weight="500" fill="#A6A6AB" text-anchor="middle" >Рік</text><text x="410.4" y="808.48" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="18" font-weight="500" fill="#A6A6AB" text-anchor="middle" >Нотатки</text><text x="520.8" y="808.48" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="18" font-weight="500" fill="#A6A6AB" text-anchor="middle" >Покупки</text><rect x="24" y="836" width="552" height="54" rx="27" fill="#1C1C1E" stroke="rgba(241,242,241,0.14)" stroke-width="2"/><text x="79.2" y="870.56" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="500" fill="#A6A6AB" text-anchor="middle" >ПН</text><text x="189.6" y="870.56" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="500" fill="#A6A6AB" text-anchor="middle" >ВТ</text><text x="300.0" y="870.56" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="500" fill="#A6A6AB" text-anchor="middle" >СР</text><rect x="361.2" y="842" width="98.4" height="42" rx="21" fill="#2A2A2D"/><text x="410.4" y="870.56" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="700" fill="#F1F2F1" text-anchor="middle" >ЧТ</text><circle cx="410.4" cy="879" r="3.5" fill="#F1F8F3"/><text x="520.8" y="870.56" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="500" fill="#A6A6AB" text-anchor="middle" >ПТ</text></g>
+<g id="sliders"><rect x="24" y="778" width="552" height="48" rx="24" fill="#1C1C1E" stroke="rgba(241,242,241,0.14)" stroke-width="2"/><rect x="30.0" y="784" width="98.4" height="36" rx="18" fill="#2A2A2D"/><text x="79.2" y="808.48" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="18" font-weight="700" fill="#F1F2F1" text-anchor="middle" >Events</text><text x="189.6" y="808.48" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="18" font-weight="500" fill="#A6A6AB" text-anchor="middle" >Time</text><text x="300.0" y="808.48" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="18" font-weight="500" fill="#A6A6AB" text-anchor="middle" >Year</text><text x="410.4" y="808.48" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="18" font-weight="500" fill="#A6A6AB" text-anchor="middle" >Notes</text><text x="520.8" y="808.48" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="18" font-weight="500" fill="#A6A6AB" text-anchor="middle" >Shopping</text><rect x="24" y="836" width="552" height="54" rx="27" fill="#1C1C1E" stroke="rgba(241,242,241,0.14)" stroke-width="2"/><text x="79.2" y="870.56" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="500" fill="#A6A6AB" text-anchor="middle" >MO</text><text x="189.6" y="870.56" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="500" fill="#A6A6AB" text-anchor="middle" >TU</text><text x="300.0" y="870.56" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="500" fill="#A6A6AB" text-anchor="middle" >WE</text><rect x="361.2" y="842" width="98.4" height="42" rx="21" fill="#2A2A2D"/><text x="410.4" y="870.56" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="700" fill="#F1F2F1" text-anchor="middle" >TH</text><circle cx="410.4" cy="879" r="3.5" fill="#F1F8F3"/><text x="520.8" y="870.56" font-family="Google Sans, Roboto, Noto Sans, sans-serif" font-size="21" font-weight="500" fill="#A6A6AB" text-anchor="middle" >FR</text></g>
 </g></g>
 </svg>

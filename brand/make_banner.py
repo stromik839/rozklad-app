@@ -14,18 +14,18 @@ import subprocess
 
 # ---------------- ТЕКСТИ ----------------
 TITLE = "Rozklad"
-LINES = ["Розклад чого завгодно: події,", "таблиці, нотатки, чек-листи й віджет."]
-PILLS = ["v2.0", "Android 8+", "Без сервера"]
-APP_TITLE = "Мій день"
-APP_DATE = "Четвер, 11 грудня"
-NOW_LABEL, NOW_NAME = "Зараз · подія 2", "Зустріч"
-LEFT_LABEL, LEFT_VALUE = "До кінця", "42:29"
-BREAK_LABEL, BREAK_VALUE = "Пауза", "15 хв"
-EVENTS = [("08:30–09:15", "Планування"), ("09:20–10:05", "Зустріч"), ("10:20–11:05", "Пошта"),
-          ("11:20–12:05", "Обід"), ("12:20–13:05", "Спорт")]
+LINES = ["A schedule of anything: events,", "tables, notes, checklists and a widget."]
+PILLS = ["v2.0", "Android 8+", "No server"]
+APP_TITLE = "My day"
+APP_DATE = "Thursday, 11 December"
+NOW_LABEL, NOW_NAME = "Now · event 2", "Meeting"
+LEFT_LABEL, LEFT_VALUE = "Left", "42:29"
+BREAK_LABEL, BREAK_VALUE = "Break", "15 min"
+EVENTS = [("08:30–09:15", "Planning"), ("09:20–10:05", "Meeting"), ("10:20–11:05", "Mail"),
+          ("11:20–12:05", "Lunch"), ("12:20–13:05", "Sport")]
 NOW_ROW = 1                     # яка подія зараз (з нуля)
-PAGES = ["Події", "Час", "Рік", "Нотатки", "Покупки"]
-DAYS = ["ПН", "ВТ", "СР", "ЧТ", "ПТ"]
+PAGES = ["Events", "Time", "Year", "Notes", "Shopping"]
+DAYS = ["MO", "TU", "WE", "TH", "FR"]
 TODAY = 3
 
 # ---------------- КОЛЬОРИ (як у темній темі з білим акцентом) ----------------
@@ -111,10 +111,10 @@ def phone(x0, y0):
     rh = 42
     th = 70 + 40 + rh * len(EVENTS) + 14
     o.append('<g id="table">' + card(tx, ty, tw, th))
-    o.append(text(tx + 22, ty + 44, "Події · четвер", 21, T1, 600))
+    o.append(text(tx + 22, ty + 44, "Events · Thursday", 21, T1, 600))
     hy = ty + 84
     c1, c2 = tx + 70, tx + 260
-    o.append(text(tx + 40, hy, "№", 17, T2, 600, anchor="middle") + text(c1 + 14, hy, "Час", 17, T2, 600) + text(c2 + 16, hy, "Подія", 17, T2, 600))
+    o.append(text(tx + 40, hy, "#", 17, T2, 600, anchor="middle") + text(c1 + 14, hy, "Time", 17, T2, 600) + text(c2 + 16, hy, "Event", 17, T2, 600))
     top = hy + 14
     o.append(f'<path d="M{tx + 22} {top} H{tx + tw - 22}" stroke="{LINE}" stroke-width="2"/>')
     for i, (t, name) in enumerate(EVENTS):
