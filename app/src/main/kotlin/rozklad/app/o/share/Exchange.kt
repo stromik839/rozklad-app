@@ -115,7 +115,45 @@ object Exchange {
             }
             out.toByteArray()
         } ?: throw IllegalArgumentException(tr("Не вдалося відкрити файл."))
+        // a picture (a screenshot or a photo of the QR code, a QR sent in a messenger): the code is
+        // read from it at full size, which works even for the densest codes
+        if (isImage(bytes)) {
+            val code = qrFromImage(bytes) ?: throw IllegalArgumentException(tr("На зображенні не знайдено QR-коду розкладу."))
+            return fromText(code, settings)
+        }
         return fromText(String(bytes, Charsets.UTF_8), settings)
+    }
+
+    private fun isImage(bytes: ByteArray): Boolean {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
+        return o.outWidth > 0 && o.outHeight > 0
+    }
+
+    /** The text of a QR code in a picture, or null. */
+    fun qrFromImage(bytes: ByteArray): String? {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
+        var sample = 1
+        while (o.outWidth / sample > 3000 || o.outHeight / sample > 3000) sample *= 2
+        val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+        val w = bmp.width
+        val h = bmp.height
+        val px = IntArray(w * h).also { bmp.getPixels(it, 0, w, 0, 0, w, h) }
+        val src = com.google.zxing.RGBLuminanceSource(w, h, px)
+        val hints = mapOf(
+            com.google.zxing.DecodeHintType.TRY_HARDER to true,
+            com.google.zxing.DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
+        )
+        val tries = listOf(
+            { com.google.zxing.common.HybridBinarizer(src) },
+            { com.google.zxing.common.GlobalHistogramBinarizer(src) },
+            { com.google.zxing.common.HybridBinarizer(src.invert()) },   // a light code on a dark background
+        )
+        for (t in tries) {
+            runCatching { return com.google.zxing.qrcode.QRCodeReader().decode(com.google.zxing.BinaryBitmap(t()), hints).text }
+        }
+        return null
     }
 
     fun fromText(text: String, settings: AppSettings): Incoming {

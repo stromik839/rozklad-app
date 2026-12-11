@@ -366,6 +366,7 @@
 "НД": "SUN",
 "На головному екрані пункт відмічається дотиком.": "Tap an item on the home screen to tick it.",
 "На екрані замка натисніть «Забули PIN-код?». Відкрити без нього не можна, тож застосунок почне наново: розклад, налаштування й фото з цього телефона видаляться. Розклад потім можна отримати знову за QR-кодом чи файлом.": "On the lock screen tap “Forgot PIN?”. The app can't be opened without it, so it starts over: the schedule, settings and photos on this phone are deleted. You can get the schedule again by QR code or file.",
+"На зображенні не знайдено QR-коду розкладу.": "No schedule QR code was found in the picture.",
 "На сьогодні все": "That's all for today",
 "Наведіть камеру на QR-код розкладу": "Point the camera at the schedule QR code",
 "Навчальний рік": "School year",

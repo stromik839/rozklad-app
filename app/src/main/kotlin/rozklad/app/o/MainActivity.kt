@@ -196,7 +196,9 @@ class MainActivity : ComponentActivity() {
         val onScan = {
             rozklad.app.o.data.AppLock.goingAway()
             scan.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setPrompt(tr("Наведіть камеру на QR-код розкладу"))
-                .setBeepEnabled(false).setOrientationLocked(true))
+                .setBeepEnabled(false).setOrientationLocked(true)
+                // a long schedule makes a dense code: look harder at every frame
+                .addExtra("TRY_HARDER", true))
         }
         val onPaste = {
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
