@@ -89,6 +89,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons)
     implementation(libs.androidx.palette)
     implementation(libs.zxing.core)
-    implementation(libs.zxing.embedded) { isTransitive = false }
-    implementation(libs.gms.code.scanner)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
 }

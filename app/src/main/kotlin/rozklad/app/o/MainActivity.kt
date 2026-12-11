@@ -30,8 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
-import com.journeyapps.barcodescanner.ScanContract
-import com.journeyapps.barcodescanner.ScanOptions
 import rozklad.app.o.share.Exchange
 import rozklad.app.o.share.Incoming
 import rozklad.app.o.ui.LocalNav
@@ -187,34 +185,16 @@ class MainActivity : ComponentActivity() {
                 if (nav.current != Screen.Receive) nav.push(Screen.Receive)
             }.onFailure { Toast.makeText(context, it.message ?: tr("Це не розклад."), Toast.LENGTH_LONG).show() }
         }
-        val scan = rememberLauncherForActivityResult(ScanContract()) { res ->
-            res.contents?.let { text -> receive { Exchange.fromText(text, RozkladApp.store.settings.value) } }
+        // the app's own scanner (big camera pictures: the dense code of a long schedule is read too)
+        val scan = rememberLauncherForActivityResult(rozklad.app.o.share.QrScanActivity.Contract) { text ->
+            text?.let { receive { Exchange.fromText(it, RozkladApp.store.settings.value) } }
         }
         val openFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) receive { Exchange.fromFile(context, uri, RozkladApp.store.settings.value) }
         }
-        val zxingScan = {
-            scan.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setPrompt(tr("Наведіть камеру на QR-код розкладу"))
-                .setBeepEnabled(false).setOrientationLocked(true)
-                // a long schedule makes a dense code: look harder at every frame
-                .addExtra("TRY_HARDER", true))
-        }
         val onScan = {
             rozklad.app.o.data.AppLock.goingAway()
-            // Google's scanner first (the code of a long schedule is too dense for zxing's preview);
-            // a phone without Google Play services, or a failure, gets zxing
-            val gms = runCatching {
-                com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(
-                    this@MainActivity,
-                    com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions.Builder()
-                        .setBarcodeFormats(com.google.mlkit.vision.barcode.common.Barcode.FORMAT_QR_CODE).build(),
-                )
-            }.getOrNull()
-            if (gms == null) zxingScan()
-            else gms.startScan()
-                .addOnSuccessListener { b -> b.rawValue?.let { text -> receive { Exchange.fromText(text, RozkladApp.store.settings.value) } } }
-                .addOnFailureListener { zxingScan() }
-            Unit
+            scan.launch(Unit)
         }
         val onPaste = {
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
