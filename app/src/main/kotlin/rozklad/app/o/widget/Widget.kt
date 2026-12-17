@@ -79,70 +79,85 @@ object WidgetUpdater {
             val portrait = app.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
             val wDp = (if (portrait) o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) else o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)).takeIf { it > 0 } ?: 250
             val hDp = (if (portrait) o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) else o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)).takeIf { it > 0 } ?: 110
-            val bmp = runCatching { render(app, s, st, now, wDp, hDp) }.getOrNull() ?: continue
-            val rv = RemoteViews(app.packageName, R.layout.widget)
-            rv.setImageViewBitmap(R.id.widget_image, bmp)
-            // живий відлік: Chronometer сам тікає щосекунди, картинку перемальовувати не треба
-            val today = now.toLocalDate()
-            val left = s?.let { sch ->
-                val cls = st.cls?.takeIf { cc -> sch.classes.any { it.name == cc } }
-                if (wDp < 200 || hDp < 140) null else nextBell(sch, cls, now)?.first
+            // Android 12+: картинка на кожен розмір, який може показати робочий стіл (екран стоячи й лежачи);
+            // система сама бере потрібну. Малюючи лише «під поточну орієнтацію», віджет розтягувався, якщо
+            // оновився, поки гра тримала екран лежачи (високі вузькі літери, підпис налазив на відлік).
+            val sizes = if (Build.VERSION.SDK_INT >= 31) o.getParcelableArrayList<android.util.SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES) else null
+            if (Build.VERSION.SDK_INT >= 31 && !sizes.isNullOrEmpty()) {
+                val map = LinkedHashMap<android.util.SizeF, RemoteViews>()
+                for (sz in sizes.distinct().take(4)) views(app, s, st, now, sz.width.toInt(), sz.height.toInt())?.let { map[sz] = it }
+                if (map.isNotEmpty()) { mgr.updateAppWidget(id, RemoteViews(map)); continue }
             }
-            val place = if (left != null) lastTimerPlace else 0
-            val dark = (app.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            val bg = st.widget.ownColor?.toInt() ?: st.scheme(dark).surfaceContainer.toArgb()
-            val fgc = if (ColorUtils.calculateLuminance(ColorUtils.compositeColors(bg, if (dark) 0xFF000000.toInt() else -1)) > 0.5) 0xFF111111.toInt() else -1
-            for ((vid, mine, size) in listOf(Triple(R.id.widget_timer, 1, 22f), Triple(R.id.widget_timer_bottom, 2, 30f), Triple(R.id.widget_timer_row, 3, 36f))) {
-                if (place == mine && left != null) {
-                    rv.setViewVisibility(vid, android.view.View.VISIBLE)
-                    rv.setChronometer(vid, android.os.SystemClock.elapsedRealtime() + left, null, true)
-                    rv.setChronometerCountDown(vid, true)
-                    rv.setTextColor(vid, fgc)
-                    rv.setTextViewTextSize(vid, android.util.TypedValue.COMPLEX_UNIT_SP, size * st.widget.textScale)
-                    if (mine == 3 && android.os.Build.VERSION.SDK_INT >= 31) {
-                        // блок «підпис + цифри» займає відведений прямокутник і центрується в ньому сам
-                        val (bl, bt, br, bb) = timerBox
-                        val k = wDp * app.resources.displayMetrics.density / timerBmpW   // картинка розтягується на весь віджет
-                        val dm = android.util.TypedValue.COMPLEX_UNIT_PX
-                        rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_START, bl * k, dm)
-                        rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_END, (timerBmpW - br) * k, dm)
-                        // висота — через нижній відступ (блок на всю висоту між відступами), бо пряма висота
-                        // в деяких лаунчерах не застосовується і блок липне догори
-                        val kv = hDp * app.resources.displayMetrics.density / timerBmpH
-                        // По центру вільного місця — самі цифри (головне), підпис «До початку» стоїть над ними.
-                        // Система центрує весь стовпчик за рядками шрифту, тож зсуваємо його так, щоб у центрі
-                        // опинилась середина видимих цифр; підпис при цьому не має підійти до таблиці ближче 4dp.
-                        val sd = app.resources.displayMetrics.scaledDensity
-                        val dens = app.resources.displayMetrics.density
-                        val dP = android.graphics.Paint().apply { textSize = size * st.widget.textScale * sd; typeface = android.graphics.Typeface.DEFAULT_BOLD }
-                        val lP = android.graphics.Paint().apply { textSize = 12 * st.widget.textScale * dens }
-                        val dB = android.graphics.Rect().also { dP.getTextBounds("0123456789:", 0, 11, it) }
-                        val dm2 = dP.fontMetrics; val lm = lP.fontMetrics
-                        val lh = lm.descent - lm.ascent
-                        val gapL = 2 * dens
-                        val blockH = lh + gapL + (dm2.descent - dm2.ascent)
-                        val areaH = (bb - bt) * kv
-                        val off = maxOf(-lh / 2f - gapL / 2f + (dm2.descent + dm2.ascent) / 2f - (dB.top + dB.bottom) / 2f,
-                            4 * dens - (areaH - blockH) / 2f)
-                        rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_TOP, (bt * kv + off).coerceAtLeast(0f), dm)
-                        rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_BOTTOM, ((timerBmpH - bb) * kv - off).coerceAtLeast(0f), dm)
-                        rv.setTextViewText(R.id.widget_timer_label, timerLabel(timerToEnd))
-                        rv.setTextColor(R.id.widget_timer_label, ColorUtils.setAlphaComponent(fgc, 170))
-                        rv.setTextViewTextSize(R.id.widget_timer_label, android.util.TypedValue.COMPLEX_UNIT_DIP, 12 * st.widget.textScale)
-                        rv.setViewVisibility(R.id.widget_timer_box, android.view.View.VISIBLE)
-                    }
-                } else {
-                    rv.setChronometer(vid, 0, null, false)
-                    rv.setViewVisibility(vid, android.view.View.GONE)
-                    if (mine == 3) rv.setViewVisibility(R.id.widget_timer_box, android.view.View.GONE)
-                }
-            }
-            val open = PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            rv.setOnClickPendingIntent(R.id.widget_root, open)
+            val rv = views(app, s, st, now, wDp, hDp) ?: continue
             mgr.updateAppWidget(id, rv)
         }
         scheduleNext(app, s, st, now)
+    }
+
+    /** Віджет одного розміру: картинка і живий відлік поверх неї. */
+    private fun views(app: Context, s: Schedule?, st: AppSettings, now: LocalDateTime, wDp: Int, hDp: Int): RemoteViews? {
+        val bmp = runCatching { render(app, s, st, now, wDp, hDp) }.getOrNull() ?: return null
+        val rv = RemoteViews(app.packageName, R.layout.widget)
+        rv.setImageViewBitmap(R.id.widget_image, bmp)
+        // живий відлік: Chronometer сам тікає щосекунди, картинку перемальовувати не треба
+        val today = now.toLocalDate()
+        val left = s?.let { sch ->
+            val cls = st.cls?.takeIf { cc -> sch.classes.any { it.name == cc } }
+            if (wDp < 200 || hDp < 140) null else nextBell(sch, cls, now)?.first
+        }
+        val place = if (left != null) lastTimerPlace else 0
+        val dark = (app.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val bg = st.widget.ownColor?.toInt() ?: st.scheme(dark).surfaceContainer.toArgb()
+        val fgc = if (ColorUtils.calculateLuminance(ColorUtils.compositeColors(bg, if (dark) 0xFF000000.toInt() else -1)) > 0.5) 0xFF111111.toInt() else -1
+        for ((vid, mine, size) in listOf(Triple(R.id.widget_timer, 1, 22f), Triple(R.id.widget_timer_bottom, 2, 30f), Triple(R.id.widget_timer_row, 3, 36f))) {
+            if (place == mine && left != null) {
+                rv.setViewVisibility(vid, android.view.View.VISIBLE)
+                rv.setChronometer(vid, android.os.SystemClock.elapsedRealtime() + left, null, true)
+                rv.setChronometerCountDown(vid, true)
+                rv.setTextColor(vid, fgc)
+                rv.setTextViewTextSize(vid, android.util.TypedValue.COMPLEX_UNIT_SP, size * st.widget.textScale)
+                if (mine == 3 && android.os.Build.VERSION.SDK_INT >= 31) {
+                    // блок «підпис + цифри» займає відведений прямокутник і центрується в ньому сам
+                    val (bl, bt, br, bb) = timerBox
+                    val k = wDp * app.resources.displayMetrics.density / timerBmpW   // картинка розтягується на весь віджет
+                    val dm = android.util.TypedValue.COMPLEX_UNIT_PX
+                    rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_START, bl * k, dm)
+                    rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_END, (timerBmpW - br) * k, dm)
+                    // висота — через нижній відступ (блок на всю висоту між відступами), бо пряма висота
+                    // в деяких лаунчерах не застосовується і блок липне догори
+                    val kv = hDp * app.resources.displayMetrics.density / timerBmpH
+                    // По центру вільного місця — самі цифри (головне), підпис «До початку» стоїть над ними.
+                    // Система центрує весь стовпчик за рядками шрифту, тож зсуваємо його так, щоб у центрі
+                    // опинилась середина видимих цифр; підпис при цьому не має підійти до таблиці ближче 4dp.
+                    val sd = app.resources.displayMetrics.scaledDensity
+                    val dens = app.resources.displayMetrics.density
+                    val dP = android.graphics.Paint().apply { textSize = size * st.widget.textScale * sd; typeface = android.graphics.Typeface.DEFAULT_BOLD }
+                    val lP = android.graphics.Paint().apply { textSize = 12 * st.widget.textScale * dens }
+                    val dB = android.graphics.Rect().also { dP.getTextBounds("0123456789:", 0, 11, it) }
+                    val dm2 = dP.fontMetrics; val lm = lP.fontMetrics
+                    val lh = lm.descent - lm.ascent
+                    val gapL = 2 * dens
+                    val blockH = lh + gapL + (dm2.descent - dm2.ascent)
+                    val areaH = (bb - bt) * kv
+                    val off = maxOf(-lh / 2f - gapL / 2f + (dm2.descent + dm2.ascent) / 2f - (dB.top + dB.bottom) / 2f,
+                        4 * dens - (areaH - blockH) / 2f)
+                    rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_TOP, (bt * kv + off).coerceAtLeast(0f), dm)
+                    rv.setViewLayoutMargin(R.id.widget_timer_box, RemoteViews.MARGIN_BOTTOM, ((timerBmpH - bb) * kv - off).coerceAtLeast(0f), dm)
+                    rv.setTextViewText(R.id.widget_timer_label, timerLabel(timerToEnd))
+                    rv.setTextColor(R.id.widget_timer_label, ColorUtils.setAlphaComponent(fgc, 170))
+                    rv.setTextViewTextSize(R.id.widget_timer_label, android.util.TypedValue.COMPLEX_UNIT_DIP, 12 * st.widget.textScale)
+                    rv.setViewVisibility(R.id.widget_timer_box, android.view.View.VISIBLE)
+                }
+            } else {
+                rv.setChronometer(vid, 0, null, false)
+                rv.setViewVisibility(vid, android.view.View.GONE)
+                if (mine == 3) rv.setViewVisibility(R.id.widget_timer_box, android.view.View.GONE)
+            }
+        }
+        val open = PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        rv.setOnClickPendingIntent(R.id.widget_root, open)
+        return rv
     }
 
     /** Наступна зміна: початок чи кінець події сьогодні, інакше — північ. */
